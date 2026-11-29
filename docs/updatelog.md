@@ -97,7 +97,7 @@ Die neueste Version steht am Ende. Jede Version baut auf der vorherigen auf; Spi
 - Knopf „Ton an/aus“ und Lautstärkeregler in der Kopfleiste. Die Einstellung bleibt gespeichert.
 - Der Ton startet erst nach dem ersten Klick und pausiert, wenn der Tab im Hintergrund ist.
 
-## v0.7 · Fairer Start · aktuell
+## v0.7 · Fairer Start
 
 *Kunden schauen nicht mehr nur auf den Preis, und der Einstieg wird leichter.*
 
@@ -115,8 +115,19 @@ Die neueste Version steht am Ende. Jede Version baut auf der vorherigen auf; Spi
 - Jetwise bietet rund 7 % unter Markt statt 12 %, ist dafür unpünktlicher.
 - Kleinere Anbieter ohne Namen bieten etwas weniger aggressiv und sind unterschiedlich zuverlässig.
 
+## v0.8 · Leerflüge und Empty Legs · aktuell
+
+*Leere Sitze bringen jetzt Geld, und du stellst deine Jets selbst dorthin, wo die Kunden sind.*
+
+**NEU**
+
+- Jet verlegen: In der Dispo neben jedem Jet. Ziel, Tag und Abflugzeit wählen; die Mehrkosten im Umlauf siehst du vorher. Ein Jet vor Ort gewinnt öfter Anfragen.
+- Empty Legs: Jeden Leerflug antippen und als Empty Leg zu einem eigenen Preis anbieten. Üblich sind 25–50 % vom Marktwert. Die Buchungschance hängt von Preis, Strecke und Saison ab.
+- Nachteil: Ab dem Angebot liegt der Leerflug fest und wird beim Umplanen nicht mehr verschoben. Ist er gebucht, fliegt er. Fällt der Jet aus, wird das Geld erstattet.
+- Eigene Farben im Umlaufplan für angebotene und gebuchte Empty Legs.
+
 ## Als Nächstes geplant
 
-- B2: Disponent mit Regeln, Kundenbeschwerden, Konjunktur, Fachmagazin-Bewertungen.
+- B2: Disponent mit Regeln (auch: alle Leerflüge automatisch als Empty Leg anbieten), Kundenbeschwerden, Konjunktur, Fachmagazin-Bewertungen.
 - Phase 2: Crews mit Musterberechtigungen und Dienstplänen, Wartung mit Checks, AOC und CAMO.
 - App-Version für das iPhone (PWA), drei Speicherplätze.
