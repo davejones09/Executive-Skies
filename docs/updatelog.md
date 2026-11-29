@@ -86,7 +86,7 @@ Die neueste Version steht am Ende. Jede Version baut auf der vorherigen auf; Spi
 - Etwas weniger allgemeine Anfragen, dazu die Anfragen der Stammkunden.
 - Ziel: Ein Bot, der alles knapp unter Marktpreis anbietet, verdient mit einem oder zwei Jets im Schnitt rund 25.000 € im Monat, mit deutlichen Ausschlägen durch Ausfälle.
 
-## v0.6 · Ton an · aktuell
+## v0.6 · Ton an
 
 *Im Büro ist jetzt etwas los.*
 
@@ -96,6 +96,24 @@ Die neueste Version steht am Ende. Jede Version baut auf der vorherigen auf; Spi
 - Startet einer deiner Jets von der Heimatbasis, hört man ihn gedämpft durchs Fenster, höchstens alle paar Minuten. Ab und zu fliegt auch ein fremder Jet vorbei.
 - Knopf „Ton an/aus“ und Lautstärkeregler in der Kopfleiste. Die Einstellung bleibt gespeichert.
 - Der Ton startet erst nach dem ersten Klick und pausiert, wenn der Tab im Hintergrund ist.
+
+## v0.7 · Fairer Start · aktuell
+
+*Kunden schauen nicht mehr nur auf den Preis, und der Einstieg wird leichter.*
+
+**NEU**
+
+- Kunden entscheiden nach mehr als dem Preis: Jet vor Ort oder kurze Anreise, passende oder größere Klasse, Ruf und Pünktlichkeit, Heimatmarkt und schnelle Antwort. Je nach Kundentyp anders gewichtet: Broker schauen vor allem auf den Preis, VIPs auf Komfort, Unternehmen auf Zuverlässigkeit.
+- Heimatmarkt: Rund um deine Basis und deine Hubs (350 km) bevorzugen Kunden den Betreiber vor Ort. Das gilt auch für die Konkurrenz an ihren Basen.
+- Neueinsteiger-Phase in den ersten drei Monaten: Neukunden aus der Region testen dich mit Anfragen ohne Konkurrenz („Neukunde testet dich“).
+- Der Kalkulator zeigt eine grobe Gewinnchance (niedrig, mittel, hoch) mit dem wichtigsten Grund, etwa „Leerflug zur Abholung macht dich teurer“.
+- Absagen nennen den echten Grund, z. B. „Jetwise hatte einen Jet vor Ort“ oder „Alpenglanz Aviation gilt als zuverlässiger“.
+
+**BALANCE**
+
+- Weiches Budget: Etwas über dem Budget sinkt nur die Chance, erst ab 25 % darüber sagt der Kunde sicher ab.
+- Jetwise bietet rund 7 % unter Markt statt 12 %, ist dafür unpünktlicher.
+- Kleinere Anbieter ohne Namen bieten etwas weniger aggressiv und sind unterschiedlich zuverlässig.
 
 ## Als Nächstes geplant
 
