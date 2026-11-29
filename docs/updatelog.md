@@ -267,7 +267,7 @@ Die neueste Version steht am Ende. Jede Version baut auf der vorherigen auf; Spi
 - Auf dem Handy kommt der Kalkulator von unten und lässt sich mit „Plan ansehen“ einklappen.
 - Der Startpreis im Kalkulator folgt der Schnellangebot-Einstellung (Markt oder Kosten).
 
-## v0.16.1 · Zoom im Umlaufplan · aktuell
+## v0.16.1 · Zoom im Umlaufplan
 
 **NEU**
 
@@ -275,6 +275,17 @@ Die neueste Version steht am Ende. Jede Version baut auf der vorherigen auf; Spi
 - Zoomen mit Strg + Mausrad oder Touchpad-Geste (um die Stelle unter dem Mauszeiger) und auf dem Handy mit zwei Fingern.
 - Die Beschriftung passt sich an: Tage, alle 6 Stunden oder alle 2 Stunden. Breite Flugbalken zeigen zusätzlich die Abflugzeit.
 - Die Zoomstufe bleibt auf dem Gerät gespeichert.
+
+## v0.16.2 · Faire Pünktlichkeit · aktuell
+
+*Ein paar Verspätungen am Anfang kosten nicht mehr alle Aufträge.*
+
+**GEÄNDERT**
+
+- Die Pünktlichkeit startet mit 20 gedachten Flügen bei 90 % und wird erst nach und nach von den echten Flügen bestimmt. Einzelne Verspätungen in den ersten Wochen drücken die Quote nicht mehr massiv.
+- Ruf und Pünktlichkeit zusammen verschieben den Preisvergleich beim Kunden höchstens um etwa ±6 % (vorher über 10 %).
+- Leerflüge landen 1,5 statt 1 Stunde vor dem Charter, kleine Verspätungen schlagen seltener auf den Kunden durch.
+- Absagen wegen Zuverlässigkeit nennen beide Pünktlichkeitswerte, im Bereich Wettbewerb steht „x von y pünktlich“.
 
 ## Als Nächstes geplant
 

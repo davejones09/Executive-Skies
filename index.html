@@ -390,7 +390,7 @@ function rebuild0(j,extra,early){
   groups.sort((a,b)=>a[0].dep-b[0].dep);
   const out=[],og=[];let cost=0;
   for(const g of groups){const f=g[0];
-    if(f.from!==loc){const fc=flightCost(s,loc,f.from,0,0);if(fc.d>s.rng*.92)return {ok:0,why:'Leerflug '+loc+' → '+f.from+' über Reichweite',fail:g};let dep=f.dep-1-fc.h;if(early.has(g[0])){const e=f.dep-11-fc.h;dep=e>=at-1e-6?e:dep}if(dep<at-1e-6)return {ok:0,why:'Leerflug nach '+f.from+' passt zeitlich nicht',fail:g};const fl={k:'ferry',from:loc,to:f.from,dep,arr:dep+fc.h,h:fc.h,d:fc.d,c:fc.c,fi:S.fuelIdx};out.push(fl);og.push(g);cost+=sumC(fl.c)}
+    if(f.from!==loc){const fc=flightCost(s,loc,f.from,0,0);if(fc.d>s.rng*.92)return {ok:0,why:'Leerflug '+loc+' → '+f.from+' über Reichweite',fail:g};let dep=f.dep-1.5-fc.h;if(early.has(g[0])){const e=f.dep-11-fc.h;dep=e>=at-1e-6?e:dep}if(dep<at-1e-6)return {ok:0,why:'Leerflug nach '+f.from+' passt zeitlich nicht',fail:g};const fl={k:'ferry',from:loc,to:f.from,dep,arr:dep+fc.h,h:fc.h,d:fc.d,c:fc.c,fi:S.fuelIdx};out.push(fl);og.push(g);cost+=sumC(fl.c)}
     else if(f.dep<at-1e-6)return {ok:0,why:'Jet ist zu der Zeit belegt',fail:g};
     for(const l of g){out.push(l);og.push(g);cost+=sumC(l.c)}
     const z=g[g.length-1];loc=z.to;at=z.arr+(gnd(z)?0:TURN)}
@@ -474,7 +474,7 @@ function genReq(early,ov){
 }
 
 /* ================= WETTBEWERB & KUNDEN ================= */
-const VERSION='0.16.1',FREE_DAY=1400;
+const VERSION='0.16.2',FREE_DAY=1400;
 const overhead=()=>10000+4500*S.jets.length+2500*(S.crew||[]).length;
 const RIVALS=[
   {id:'alp',name:'Alpenglanz Aviation',base:'LSZH',price:1.05,qual:78,punct:.95,cls:[2,3,4],start:['praetor-500','challenger-350','falcon-2000'],txt:'Premium, teuer, sehr pünktlich'},
@@ -500,7 +500,9 @@ function rivalJet(f,loc){return {f,v:curVar(f),loc,busy:0}}
 function initRivals(){S.rivals=RIVALS.map(R=>({id:R.id,cash:4e6+R.start.length*1.5e6,fleet:R.start.map(f=>rivalJet(f,R.base)),rep:R.qual,punct:R.punct,m:{won:0,rev:0},last:{won:0,rev:0}}))}
 function initCust(){S.cust=CUSTS.map((c,i)=>({id:i,name:c[0],type:c[1],home:c[2],favs:c[3],pref:c[4],pax:c[5],pn:c[6],freq:c[7],rep:50,flights:0,rev:0,last:null,lost:null}))}
 function news(cat,title,text){S.news.unshift({t:S.t,cat,title,text:text||''});if(S.news.length>50)S.news.length=50;dirty=true}
-const pqSum=()=>{const a=S.pq.concat([{ok:S.cur.pok||0,late:S.cur.plate||0}]);let o=0,l=0;a.forEach(x=>{o+=x.ok;l+=x.late});return o+l?o/(o+l):.9};
+// Pünktlichkeit der letzten drei Monate, geglättet mit 20 gedachten Flügen bei 90 % (neue Firmen starten fair)
+const pqRaw=()=>{const a=S.pq.concat([{ok:S.cur.pok||0,late:S.cur.plate||0}]);let o=0,l=0;a.forEach(x=>{o+=x.ok;l+=x.late});return {o,l}};
+const pqSum=()=>{const {o,l}=pqRaw();return (o+18)/(o+l+20)};
 const rivalPunct=()=>S.rivals.reduce((a,r)=>a+r.punct,0)/S.rivals.length;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function custRep(c,dv,why){if(c==null)return;const C=S.cust[c];if(!C)return;C.rep=clamp(C.rep+dv,0,100);
@@ -527,7 +529,7 @@ function myOffer(j,r,price,p){p=p||plan(j,r);let d0=0;if(p&&p.ok){const i=p.legs
 function offerParts(o,r){const w=DW[r.client]||DW.Privatkunde,P={};
   P.cls=w.cls*.04*clamp((o.cls??r.cls)-r.cls,0,2);
   P.pos=w.pos*(o.d0==null?0:o.d0<60?.05:-.04*Math.min(o.d0,1600)/1600);
-  P.rel=w.rel*((o.qual-50)/600+((o.punct??.9)-.9)*.5);
+  P.rel=w.rel*clamp((o.qual-50)/600+((o.punct??.9)-.9)*.35,-.045,.045);
   P.loc=o.local?w.loc*.04:0;P.fast=o.fast?.02:0;return P}
 function offerEff(o,r){const P=offerParts(o,r);const s=clamp(Object.values(P).reduce((a,b)=>a+b,0),-.15,.25);const ov=Math.max(0,o.price/r.bud-1);return o.price*(1-s)*(1+ov*1.5)}
 // Wahrscheinlichkeit, dass der Kunde den Preis überhaupt akzeptiert (weiches Budget)
@@ -536,7 +538,7 @@ function decide(r,offers,roll){roll=roll??Math.random();const ok=offers.filter(o
   ok.sort((a,b)=>offerEff(a,r)-offerEff(b,r));const best=ok[0];if(roll>budOk(best,r)){const nx=ok.find(o=>o!==best&&budOk(o,r)>=1);return {win:nx||null,over:best}}return {win:best}}
 function lossWhy(w,mine,r){if(!w)return mine.price>r.bud*1.25?'viel zu teuer':'zu teuer';const nm=w.id==='x'?'Ein anderer Anbieter':w.name;
   if(w.price<mine.price*.99)return nm+' war günstiger (ca. '+eur(w.price)+')';const P=offerParts(w,r),M=offerParts(mine,r);const k=['pos','cls','rel','loc'].sort((a,b)=>(P[b]-M[b])-(P[a]-M[a]))[0];
-  return nm+({pos:' hatte einen Jet vor Ort',cls:' bot einen größeren Jet',rel:' gilt als zuverlässiger',loc:' ist dort zu Hause'})[k]+' (ca. '+eur(w.price)+')'}
+  const pc=x=>Math.round((x??.9)*100)+' %';return nm+({pos:' hatte einen Jet vor Ort',cls:' bot einen größeren Jet',rel:' gilt als zuverlässiger (Pünktlichkeit '+pc(w.punct)+' gegen deine '+pc(mine.punct)+')',loc:' ist dort zu Hause'})[k]+' (ca. '+eur(w.price)+')'}
 function rivalOffer(b,r){if(b.id==='x')return {...b,punct:b.punct??.89,cls:r.cls,d0:null,local:false};const rv=S.rivals.find(x=>x.id===b.id);return {...b,punct:rv?rv.punct:.9,cls:b.jt?FX[b.jt.f].cls:r.cls,d0:b.d0,local:dist(RVX[b.id].base,r.from)<LOCAL_KM||dist(RVX[b.id].base,r.to)<LOCAL_KM}}
 // grobe Gewinnchance für den Kalkulator
 function winChance(r,j,p,samples){const n=samples.length;return price=>{const me=myOffer(j,r,price,p);let w=0;samples.forEach((bs,i)=>{const d=decide(r,[me,...bs],(i+.5)/n);if(d.win&&d.win.me)w++});return w/n}}
@@ -1131,12 +1133,12 @@ const CAT={markt:'Markt',konkurrenz:'Konkurrenz',kunde:'Kunden',event:'Event',er
 function newsHTML(n){const L=S.news.slice(0,n||12);if(!L.length)return '<p class="mut">Noch keine Meldungen.</p>';return '<div class="nl">'+L.map(x=>'<div class="ni"><div class="row" style="gap:8px"><span class="tag'+(x.cat==='konkurrenz'?' a':x.cat==='kunde'?' g':x.cat==='event'?' r':'')+'">'+CAT[x.cat]+'</span><span class="mut num" style="font-size:12px">'+fD(x.t)+'</span></div><b>'+esc(x.title)+'</b>'+(x.text?'<p>'+esc(x.text)+'</p>':'')+'</div>').join('')+'</div>'}
 const repCol=v=>v>=70?'var(--good)':v>=40?'var(--gold)':'var(--bad)';
 const repBar=v=>'<div class="rb"><div style="width:'+v+'%;background:'+repCol(v)+'"></div></div>';
-V.comp=()=>{const me={name:S.name,base:S.home,fleet:S.jets.length,won:S.pl.length?S.pl[S.pl.length-1].won||0:0,now:S.cur.won||0,rev:S.pl.length?S.pl[S.pl.length-1].rev:0,rep:S.rep,punct:pqSum(),txt:'Dein Unternehmen',me:1};
+V.comp=()=>{const me={me:1,name:S.name,base:S.home,fleet:S.jets.length,won:S.pl.length?S.pl[S.pl.length-1].won||0:0,now:S.cur.won||0,rev:S.pl.length?S.pl[S.pl.length-1].rev:0,rep:S.rep,punct:pqSum(),txt:'Dein Unternehmen',me:1};
   const L=[me].concat(S.rivals.map(r=>({name:RVX[r.id].name,base:RVX[r.id].base,fleet:r.fleet.length,won:r.last.won,now:r.m.won,rev:r.last.rev,rep:Math.round(r.rep),punct:r.punct,txt:RVX[r.id].txt})));
   const tot=L.reduce((a,x)=>a+x.won,0),totN=L.reduce((a,x)=>a+x.now,0);L.sort((a,b)=>(b.won+b.now)-(a.won+a.now));
   return '<div class="wrap"><h2>Wettbewerb</h2><p class="mut">Die vier großen Betreiber bieten auf dieselben Anfragen wie du. Kunden entscheiden nach Preis, Ruf und Pünktlichkeit. Dazu kommen kleinere Anbieter ohne Namen.</p>'+
   '<div class="panel"><h3>Rangliste</h3><div class="scroll"><table><tr><th>Betreiber</th><th class="r">Flotte</th><th class="r">Aufträge Vormonat</th><th>Marktanteil</th><th class="r hm">Umsatz Vormonat</th><th class="r">Ruf</th><th class="r">Pünktlich</th></tr>'+
-  L.map(x=>{const sh=tot?x.won/tot*100:totN?x.now/totN*100:0;return '<tr'+(x.me?' style="background:color-mix(in srgb,var(--gold) 10%,transparent)"':'')+'><td><b>'+esc(x.name)+'</b><br><span class="mut" style="font-size:12px">'+esc(x.txt)+' · '+esc(APX[x.base].city)+'</span></td><td class="r num">'+x.fleet+'</td><td class="r num">'+x.won+'<br><span class="mut" style="font-size:12px">jetzt '+x.now+'</span></td><td style="min-width:120px"><div class="rb"><div style="width:'+sh.toFixed(1)+'%;background:'+(x.me?'var(--gold)':'var(--mut)')+'"></div></div><span class="num" style="font-size:12px">'+sh.toFixed(0)+' %</span></td><td class="r num hm">'+eur(x.rev||0)+'</td><td class="r num">'+x.rep+'</td><td class="r num">'+Math.round(x.punct*100)+' %</td></tr>'}).join('')+'</table></div><p class="mut" style="font-size:13px">Marktanteil nach gewonnenen Aufträgen im Vormonat (im ersten Monat: laufender Monat). Pünktlich = Flüge mit weniger als 1 Stunde Verspätung.</p></div>'+
+  L.map(x=>{const sh=tot?x.won/tot*100:totN?x.now/totN*100:0;return '<tr'+(x.me?' style="background:color-mix(in srgb,var(--gold) 10%,transparent)"':'')+'><td><b>'+esc(x.name)+'</b><br><span class="mut" style="font-size:12px">'+esc(x.txt)+' · '+esc(APX[x.base].city)+'</span></td><td class="r num">'+x.fleet+'</td><td class="r num">'+x.won+'<br><span class="mut" style="font-size:12px">jetzt '+x.now+'</span></td><td style="min-width:120px"><div class="rb"><div style="width:'+sh.toFixed(1)+'%;background:'+(x.me?'var(--gold)':'var(--mut)')+'"></div></div><span class="num" style="font-size:12px">'+sh.toFixed(0)+' %</span></td><td class="r num hm">'+eur(x.rev||0)+'</td><td class="r num">'+x.rep+'</td><td class="r num">'+Math.round(x.punct*100)+' %'+(x.me?'<br><span class="mut" style="font-size:11px">'+(()=>{const q=pqRaw();return q.o+' von '+(q.o+q.l)+' pünktlich'})()+'</span>':'')+'</td></tr>'}).join('')+'</table></div><p class="mut" style="font-size:13px">Marktanteil nach gewonnenen Aufträgen im Vormonat (im ersten Monat: laufender Monat). Pünktlich = Flüge mit weniger als 1 Stunde Verspätung.</p></div>'+
   '<div class="panel"><h3>Branchen-Newsletter</h3>'+newsHTML(25)+'</div></div>'};
 V.cust=()=>{const L=S.cust.slice().sort((a,b)=>(b.flights>0)-(a.flights>0)||b.rep-a.rep);
   return '<div class="wrap"><h2>Stammkunden</h2><p class="mut">Pünktliche Flüge und erfüllte Wünsche steigern den Ruf, Verspätungen, Subcharter und Stornos kosten ihn. Ab Ruf 80 kommen Direktanfragen ohne Konkurrenz. Kunden mit hohem Anspruch vergleichen deine Pünktlichkeit mit der Konkurrenz ('+Math.round(pqSum()*100)+' % gegen '+Math.round(rivalPunct()*100)+' %).</p><div class="grid">'+
