@@ -217,7 +217,7 @@ Die neueste Version steht am Ende. Jede Version baut auf der vorherigen auf; Spi
 - Gleiche oder größere Klasse kostet keinen Ruf, ein kleinerer Ersatzjet −2 beim Stammkunden. Der Umsatz bleibt bei dir.
 - In der Dispo lässt sich jeder gebuchte, noch nicht begonnene Charter auf einen anderen eigenen Jet umlegen. Der Betrag daneben zeigt Mehrkosten minus Ersparnis.
 
-## v0.15 · Tutorial und Sales · aktuell
+## v0.15 · Tutorial und Sales
 
 *Katharina Brenner, Head of Operations, zeigt Neulingen, wie das Geschäft läuft.*
 
@@ -227,6 +227,19 @@ Die neueste Version steht am Ende. Jede Version baut auf der vorherigen auf; Spi
 - Auf dem Startbildschirm „Mit Tutorial starten“, später jederzeit über das „?“ in der Kopfleiste. Überspringen geht immer.
 - Neue Bürostelle „Sales & Charter“ (4.500 €/Monat) im Bereich Crew. Mit ihr kannst du in der Dispo einschalten, dass Leerflüge 24–96 Stunden vor Abflug automatisch als Empty Leg angeboten werden, zum eingestellten Prozentsatz vom Marktwert.
 - Nachteil: Automatisch angebotene Leerflüge liegen fest wie von Hand angebotene.
+
+## v0.15.1 · Fehlerbehebung Übernachtungen · aktuell
+
+*Angebote sind wieder konkurrenzfähig.*
+
+**BEHOBEN**
+
+- Der Kalkulator hat einem neuen Auftrag auch die Hotelnächte zugerechnet, in denen der Jet sowieso auswärts stand. Je weiter der Auftrag in der Zukunft lag, desto teurer wurde er, und Angebote nach Kosten lagen weit über Markt. Jetzt zählt nur noch, was der Auftrag wirklich zusätzlich verursacht. Bringt er den Jet heim, spart er sogar Übernachtungen.
+- Höchstens drei Hotelnächte am Stück am selben Ort, danach fliegt die Crew per Linie heim (im Kalkulator und bei den echten Kosten).
+
+**GEÄNDERT**
+
+- Das Schnellangebot rechnet standardmäßig mit 100 % vom Marktwert. Wer „% auf Vollkosten“ eingestellt hat, behält seine Einstellung.
 
 ## Als Nächstes geplant
 
