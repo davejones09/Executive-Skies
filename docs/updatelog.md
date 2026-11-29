@@ -276,7 +276,7 @@ Die neueste Version steht am Ende. Jede Version baut auf der vorherigen auf; Spi
 - Die Beschriftung passt sich an: Tage, alle 6 Stunden oder alle 2 Stunden. Breite Flugbalken zeigen zusätzlich die Abflugzeit.
 - Die Zoomstufe bleibt auf dem Gerät gespeichert.
 
-## v0.16.2 · Faire Pünktlichkeit · aktuell
+## v0.16.2 · Faire Pünktlichkeit
 
 *Ein paar Verspätungen am Anfang kosten nicht mehr alle Aufträge.*
 
@@ -287,10 +287,24 @@ Die neueste Version steht am Ende. Jede Version baut auf der vorherigen auf; Spi
 - Leerflüge landen 1,5 statt 1 Stunde vor dem Charter, kleine Verspätungen schlagen seltener auf den Kunden durch.
 - Absagen wegen Zuverlässigkeit nennen beide Pünktlichkeitswerte, im Bereich Wettbewerb steht „x von y pünktlich“.
 
+## v0.17 · Einstellungen und schnellere Jets · aktuell
+
+*Neue Jets sind schneller da, und alles rund um Spielstand und Bedienung hat einen eigenen Platz.*
+
+**NEU**
+
+- Reiter „Einstellungen“: Speichern (mit Zeitpunkt), Export, Import, neues Spiel, Ton und Lautstärke, Schnellangebot, Standard-Zoom, Verhalten nach dem letzten Auftrag (fragen, immer zur Basis, nie), Auto-Pause, Tutorial und Link zum Updatelog. Die Kopfleiste ist dafür schlanker.
+- Lieferzeiten für Neubestellungen: 6 Wochen (Very Light) bis 26 Wochen (VIP-Airliner) statt 8 bis 24 Monate. Bestehende Bestellungen werden entsprechend vorgezogen.
+- Lieferplatz übernehmen: Manchmal gibt ein anderer Kunde seinen Platz ab, dann kommt der Jet in 2–6 Wochen, bei 5–15 % Aufpreis.
+- Leasing-Bestand im Jetmarkt: 3–6 fast neue Jets, Lieferung in 2–4 Wochen, rund 15 % höhere Rate, monatlich wechselndes Angebot.
+- Überbrückungsjet: Bei längerer Wartezeit lässt sich ein gebrauchter Jet desselben Typs für ca. 70 % der Leasingrate mieten. Bei Lieferung übernimmt der neue Jet Umlauf und Crew, der alte geht zurück.
+- Empty Legs in den Finanzen: eigene GuV-Zeile „Empty-Leg-Umsatz“ und eine Übersicht mit angeboten, gebucht, verfallen, Quote und Durchschnittspreis vom Markt.
+- Live-Karte: Jets auf einem gebuchten Empty Leg sind grün markiert und zeigen „Empty Leg · x Pax“.
+
 ## Als Nächstes geplant
 
-- AOC und CAMO: Behörde, Audits, Genehmigungen.
-
-- B2: Disponent mit Regeln (auch: alle Leerflüge automatisch als Empty Leg anbieten), Kundenbeschwerden, Konjunktur, Fachmagazin-Bewertungen.
-- Phase 2: Crews mit Musterberechtigungen und Dienstplänen, Wartung mit Checks, AOC und CAMO.
-- App-Version für das iPhone (PWA), drei Speicherplätze.
+- v0.18: Balance-Durchgang mit realistischerem Test-Bot.
+- Spezialflughäfen (z. B. Courchevel, London City, Lugano) mit besonders geschulten Piloten und höheren Preisen.
+- Kabine aufwerten (WLAN, Sitze, Bett) gegen Standzeit, für bessere Preise und Ruf bei VIPs.
+- Jahresabschluss mit Steuern, Bilanz, Branchen-Ranking und Meilensteinen.
+- Später vielleicht: Treibstoff-Absicherung, Nachtflugverbote und Slots.
