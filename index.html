@@ -128,6 +128,7 @@ td.r,th.r{text-align:right}
 .bar.ferry.man{box-shadow:inset 0 0 0 2px #0b1220}.bar.ferry.el-offen{background:repeating-linear-gradient(135deg,var(--warn) 0 6px,#e9c46a 6px 12px)}.bar.ferry.el-gebucht{background:linear-gradient(90deg,var(--warn),var(--good))}
 .bar.wait{background:transparent;border:1px solid var(--gold2);color:var(--gold);font-weight:500;line-height:32px}
 .bar.opt{background:repeating-linear-gradient(135deg,#d6b87e 0 6px,#a98a52 6px 12px)}
+.bar.mx{background:repeating-linear-gradient(135deg,#8a94a6 0 6px,#6f7a8c 6px 12px);color:#0b1220}
 .bar.stay{background:var(--gold);width:5px!important;padding:0}
 .bar.aog{background:var(--bad);color:#fff}
 .bar.ready{background:#334566;color:var(--ink)}
@@ -349,9 +350,9 @@ const NM1=['Aurelia','Northgate','Silverline','Skyward','Meridian','Altair','Cre
 const NM2=['Aviation','Air Charter','Jets','Executive','Private Jets','Air','Aero','Flight Services','Jet Charter','Airways','Business Aviation','Skies'];
 const randName=()=>{let n;do n=pick(NM1)+' '+pick(NM2);while(RIVALS.some(r=>r.name===n));return n};
 function newGame(name,home,st){st=st||STARTERS[0];
-  S={v:7,hubX:{},crew:[],pool:[],news:[],pq:[],rep:50,qh:[],mk:40,ap:false,name,t:0,cash:0,loan:0,hubs:[home],home,jets:[],orders:[],reqs:[],quotes:[],notes:[],book:{},market:[],log:[],hist:[],pl:[],cur:NEWCUR(),nid:1,neg:0,over:false,month:0,fuelIdx:1,strike:null};
+  S={v:8,hubX:{},crew:[],pool:[],news:[],pq:[],rep:50,qh:[],mk:40,ap:false,name,t:0,cash:0,loan:0,hubs:[home],home,jets:[],orders:[],reqs:[],quotes:[],notes:[],book:{},market:[],log:[],hist:[],pl:[],cur:NEWCUR(),nid:1,neg:0,over:false,month:0,fuelIdx:1,strike:null};
   const j={id:S.nid++,f:st.f,v:st.v,year:st.year,hours:st.hours,cond:st.cond,own:'kauf',home,loc:home,legs:[],ready:0};
-  j.reg=regFor(FX[j.f]);j.bv=jetVal(j);S.jets.push(j);S.crew=crewForJet(j);poolTick();
+  j.reg=regFor(FX[j.f]);j.bv=jetVal(j);S.jets.push(j);S.crew=crewForJet(j);poolTick();j.mh=ri(20,120);j.lastC=-ri(2,9)*730;j.wear=72;
   S.cash=Math.round(3e6-j.bv);initRivals();initCust();news('markt','Neuer Betreiber am Markt',name+' startet in '+APX[home].city+' mit einem '+FX[j.f].vars[j.v].n+'. Die Konkurrenz: '+RIVALS.map(r=>r.name).join(', ')+'.');
   for(let i=0;i<22;i++)S.market.push(genListing());
   for(let i=0;i<14;i++){const r=genReq(i<4);if(r)S.reqs.push(r)}
@@ -359,16 +360,16 @@ function newGame(name,home,st){st=st||STARTERS[0];
   log('Unternehmen gegründet. Heimatbasis '+apL(home)+', erster Jet '+j.reg+' (Phenom 100).');
 }
 function migrate(o){S=o;o.qh=o.qh||[];(o.jets||[]).forEach(j=>{j.legs=(j.legs||[]).filter(l=>!l.opt);j.legs.forEach(l=>{if(l.k!=='ferry'&&!l.jid)l.jid=l.rid?'R'+l.rid:'X'+Math.random().toString(36).slice(2)})});o.quotes=(o.quotes||[]).map(q=>({...q,legs:q.legs||[]}));o.mk=o.mk??40;o.notes=o.notes||[];o.book=o.book||{};o.fuelIdx=o.fuelIdx||1;o.strike=o.strike||null;o.cur={...NEWCUR(),...o.cur};
-  o.reqs=(o.reqs||[]).map(r=>r.mkt?r:{...r,mkt:r.budget,bud:r.budget*rf(.95,1.15),comp:Math.random()<.8?r.budget*rf(.86,1.08):null,adhoc:false,exp:Math.max(r.exp,o.t+6)});o.reqs.forEach(r=>{if(r.sb===undefined){r.sb=!!r.rt;r.sbFee=r.rt?r.stay*SBDAY[r.cls||0]:0;r.kind='w'}});o.fuelIdx=o.fuelIdx||1;(o.jets||[]).forEach(j=>{const rb=rebuild(j);if(rb.ok)j.legs=rb.legs});if(!o.rivals){initRivals();initCust();o.news=[];o.pq=[];o.rep=50;news('markt','Neue Konkurrenz im Markt','Ab sofort konkurrieren '+RIVALS.map(r=>r.name).join(', ')+' um dieselben Kunden. Dazu kommen 20 Stammkunden.')}o.v=5;if(!o.hubX){o.hubX={};(o.hubs||[]).forEach(h=>{const n=(o.jets||[]).filter(j=>j.home===h).length;o.hubX[h]={sz:n<=2?0:n<=5?1:2,lounge:0}})}if(!o.crew){o.crew=[];(o.jets||[]).forEach(j=>{o.crew.push(...crewForJet(j))});o.pool=[];poolTick()}o.v=7;return o}
+  o.reqs=(o.reqs||[]).map(r=>r.mkt?r:{...r,mkt:r.budget,bud:r.budget*rf(.95,1.15),comp:Math.random()<.8?r.budget*rf(.86,1.08):null,adhoc:false,exp:Math.max(r.exp,o.t+6)});o.reqs.forEach(r=>{if(r.sb===undefined){r.sb=!!r.rt;r.sbFee=r.rt?r.stay*SBDAY[r.cls||0]:0;r.kind='w'}});o.fuelIdx=o.fuelIdx||1;(o.jets||[]).forEach(j=>{const rb=rebuild(j);if(rb.ok)j.legs=rb.legs});if(!o.rivals){initRivals();initCust();o.news=[];o.pq=[];o.rep=50;news('markt','Neue Konkurrenz im Markt','Ab sofort konkurrieren '+RIVALS.map(r=>r.name).join(', ')+' um dieselben Kunden. Dazu kommen 20 Stammkunden.')}o.v=5;if(!o.hubX){o.hubX={};(o.hubs||[]).forEach(h=>{const n=(o.jets||[]).filter(j=>j.home===h).length;o.hubX[h]={sz:n<=2?0:n<=5?1:2,lounge:0}})}if(!o.crew){o.crew=[];(o.jets||[]).forEach(j=>{o.crew.push(...crewForJet(j))});o.pool=[];poolTick()}(o.jets||[]).forEach(j=>{if(j.mh==null){j.mh=ri(0,150);j.lastC=(o.t||0)-ri(1,10)*730;j.wear=60+(j.cond||3)*6}});o.v=8;return o}
 function log(m){S.log.unshift([S.t,m]);if(S.log.length>80)S.log.length=80}
 
 /* ================= KOSTEN & PLANUNG ================= */
 const legH=(d,s)=>d/s.spd+.35;
 const feeAt=(i,c)=>C_FEE[c]*APX[i].fee;
-function flightCost(s,from,to,pax,charter){const d=dist(from,to),h=legH(d,s);const c={fuel:s.fuel*h*FUEL*S.fuelIdx,maint:s.mnt*h*USD,fees:feeAt(to,s.cls)+.35*feeAt(from,s.cls)+d/100*72*Math.sqrt(s.mtow/50),crewx:C_CREWN[s.cls]*160,cat:charter?pax*65:0};return {d,h,c}}
+function flightCost(s,from,to,pax,charter){const d=dist(from,to),h=legH(d,s);const c={fuel:s.fuel*h*FUEL*S.fuelIdx,maint:s.mnt*h*USD*.65,fees:feeAt(to,s.cls)+.35*feeAt(from,s.cls)+d/100*72*Math.sqrt(s.mtow/50),crewx:C_CREWN[s.cls]*160,cat:charter?pax*65:0};return {d,h,c}}
 function waitCost(s,ap,hours){const n=Math.max(1,Math.round(hours/24));return {crewx:C_CREWN[s.cls]*330*n,fees:120*(s.cls+1)*n*APX[ap].fee}}
 const sumC=c=>Object.values(c).reduce((a,b)=>a+b,0);
-const TURN=.75,gnd=l=>l.k==='wait'||l.k==='stay';
+const TURN=.75,gnd=l=>l.k==='wait'||l.k==='stay'||l.k==='mx';
 function endState(j){const l=j.legs[j.legs.length-1];return {loc:l?l.to:j.loc,at:Math.max(S.t,j.ready,l?l.arr+(gnd(l)?0:TURN):0)}}
 const hasOpt=()=>false;
 /* Umlauf neu aufbauen: Aufträge nach Abflug sortieren, Leerflüge automatisch (so spät wie möglich) einfügen */
@@ -464,7 +465,7 @@ function genReq(early,ov){
 }
 
 /* ================= WETTBEWERB & KUNDEN ================= */
-const VERSION='0.12',FREE_DAY=1400;
+const VERSION='0.13',FREE_DAY=1400;
 const overhead=()=>10000+4500*S.jets.length+2500*(S.crew||[]).length;
 const RIVALS=[
   {id:'alp',name:'Alpenglanz Aviation',base:'LSZH',price:1.05,qual:78,punct:.95,cls:[2,3,4],start:['praetor-500','challenger-350','falcon-2000'],txt:'Premium, teuer, sehr pünktlich'},
@@ -606,7 +607,7 @@ const LOUNGE={cost:250000,rent:6000},HOTEL=190,OUT_FEE=2500;
 const hx=h=>{S.hubX=S.hubX||{};return S.hubX[h]||(S.hubX[h]={sz:0,lounge:0})};
 const hubJets=h=>S.jets.filter(j=>j.home===h).sort((a,b)=>a.id-b.id);
 const isOut=j=>{const L=hubJets(j.home);return L.indexOf(j)>=HUB_SZ[hx(j.home).sz].slots};
-function hubMonthly(){return S.hubs.reduce((a,h)=>{const x=hx(h),f=APX[h].fee,out=Math.max(0,hubJets(h).length-HUB_SZ[x.sz].slots);return a+9000*f*HUB_SZ[x.sz].rent+(x.lounge?LOUNGE.rent*f:0)+out*OUT_FEE*f},0)}
+function hubMonthly(){return S.hubs.reduce((a,h)=>{const x=hx(h),f=APX[h].fee,out=Math.max(0,hubJets(h).length-HUB_SZ[x.sz].slots);return a+9000*f*HUB_SZ[x.sz].rent+(x.lounge?LOUNGE.rent*f:0)+(x.mro?MRO_HANGAR.rent*f:0)+out*OUT_FEE*f},0)}
 const nearHub=(i,km)=>S.hubs.find(h=>dist(h,i)<(km||100));
 const loungeAt=i=>S.hubs.some(h=>dist(h,i)<30&&hx(h).lounge);
 const hotelNight=(j,loc)=>C_CREWN[FX[j.f].cls]*HOTEL*APX[loc].fee;
@@ -656,20 +657,51 @@ function crewMonth(c){let free=0;
   poolTick()}
 function crewTick(){for(const m of S.crew||[]){if(m.st==='training'&&m.trUntil<=S.t){m.st='aktiv';m.tr.push(m.trFam);m.sat=clamp(m.sat+5,0,100);log(m.name+' hat das Type Rating für '+FX[m.trFam].vars[0].n+' bestanden.');toast(m.name+': Type Rating bestanden');const nc=Math.max(...m.tr.map(f=>FX[f].cls));m.sal=Math.max(m.sal,salFor(m.role,nc,m.sk));delete m.trFam}}}
 
+/* ================= WARTUNG ================= */
+// Zustand j.wear (0–100), kleiner Check alle MX_A Flugstunden (j.mh), großer Check jährlich (j.lastC). Checks sind Umlauf-Legs k:'mx'.
+const MX_A=200,A_COST=[6000,8000,11000,14000,20000,28000,45000],C_COST=[45000,60000,90000,120000,180000,260000,450000],C_DAYS=[6,7,9,10,12,16,20];
+const MRO=['LSGG','LFPB','EGGW','EDDM','EDDB','LOWW','LIML','LEMD','EHAM','EBBR'].filter(i=>APX[i]);
+const MRO_HANGAR={cost:350000,rent:8000};
+const aDur=cls=>cls>=4?36:24;
+const cDue=j=>(j.lastC??0)+365*24;
+const mxPlanned=(j,k)=>j.legs.find(l=>l.k==='mx'&&l.mx===k);
+function mxState(j){const aLeft=MX_A-(j.mh||0),cLeft=(cDue(j)-S.t)/24;return {aLeft,cLeft,aOver:aLeft<0,cOver:cLeft<0,aSoon:aLeft<25,cSoon:cLeft<30}}
+const mxMult=j=>{const st=mxState(j);return clamp(1+(75-(j.wear??70))/50,.6,2.2)*(st.aOver||st.cOver?2:1)};
+const mxSites=()=>[...S.hubs.filter(h=>hx(h).mro).map(h=>({i:h,own:1})),...MRO.filter(i=>!S.hubs.some(h=>h===i&&hx(h).mro)).map(i=>({i,own:0}))];
+function mxCost(j,kind,site){const cls=FX[j.f].cls,base=kind==='a'?A_COST[cls]:C_COST[cls];return Math.round(base*(site.own?.7:1)*(site.own?1:APX[site.i].fee*.3+.7))}
+function mxCheck(j,kind,loc,dep){const cls=FX[j.f].cls,site=mxSites().find(s=>s.i===loc);if(!site)return {ok:0,why:'Dort ist keine Werft'};if(dep<S.t+1)return {ok:0,why:'Start muss in der Zukunft liegen'};if(mxPlanned(j,kind))return {ok:0,why:'Dieser Check ist schon geplant'};
+  const dur=kind==='a'?aDur(cls):C_DAYS[cls]*24,cost=mxCost(j,kind,site),l={k:'mx',mx:kind,from:loc,to:loc,dep,arr:dep+dur,h:0,d:0,c:{maint:cost},jid:'M'+S.nid,own:site.own};
+  const rb=rebuild(j,[[l]]);if(!rb.ok)return {ok:0,why:rb.fail&&rb.fail[0]===l?rb.why:'Kollidiert mit Auftrag ab '+fDT(rb.fail?rb.fail[0].dep:dep)};const old=rebuild(j);return {ok:1,l,rb,cost,extra:rb.cost-(old.ok?old.cost:0)-cost}}
+function mxDone(j,l){if(l.mx==='a'){j.mh=0;j.wear=clamp((j.wear??70)+8,0,100);log(j.reg+': kleiner Check abgeschlossen.')}else{j.mh=0;j.lastC=S.t;j.wear=100;j.cond=Math.min(5,(j.cond||3)+1);log(j.reg+': großer Check abgeschlossen, Jet wie frisch.')}j.mxw=0;toast(j.reg+': Check fertig')}
+function mxDay(){for(const j of S.jets){j.wear=clamp((j.wear??70)-.05,0,100);const st=mxState(j);
+  if((st.aSoon&&!mxPlanned(j,'a'))||(st.cSoon&&!mxPlanned(j,'c'))){const k=(st.aOver||st.cOver)?2:1;if((j.mxw||0)<k){j.mxw=k;addNote({type:k>1?'mx':'info',title:j.reg+': '+(k>1?'Check überfällig':'Check bald fällig'),text:(st.aSoon&&!mxPlanned(j,'a')?'Kleiner Check in '+Math.max(0,Math.round(st.aLeft))+' Flugstunden. ':'')+(st.cSoon&&!mxPlanned(j,'c')?'Großer Check '+(st.cOver?'seit '+Math.round(-st.cLeft)+' Tagen überfällig. ':'in '+Math.round(st.cLeft)+' Tagen. '):'')+(k>1?'Überfällige Jets fallen deutlich häufiger aus.':'Plane ihn im Bereich Wartung.'),due:S.t+24,def:-1,opts:k>1?['Zur Wartung']:null})}}}}
+// frühester möglicher Check (für Tests und später den Disponenten)
+function mxAuto(j,kind){if(mxPlanned(j,kind))return false;const sites=mxSites().sort((a,b)=>b.own-a.own||dist(j.loc,a.i)-dist(j.loc,b.i)).slice(0,3);const d0=Math.floor(S.t/24)+1;
+  for(let d=0;d<30;d++)for(const s of sites){const c=mxCheck(j,kind,s.i,(d0+d)*24+8);if(c.ok){S.nid++;j.legs=c.rb.legs;return true}}return false}
+function mxModal(jid,kind){const j=S.jets.find(x=>x.id==jid);if(!j)return;const cls=FX[j.f].cls,sites=mxSites().sort((a,b)=>b.own-a.own||dist(j.loc,a.i)-dist(j.loc,b.i));
+  const d0=Math.floor(S.t/24);const days=[];for(let i=0;i<45;i++){const t=(d0+i)*24;days.push('<option value="'+t+'">'+WD[D(t).getUTCDay()]+' '+p2(D(t).getUTCDate())+'.'+p2(D(t).getUTCMonth()+1)+'.</option>')}
+  modal('<div class="in"><div class="row"><h2>'+(kind==='a'?'Kleiner Check':'Großer Check')+'</h2><span class="sp tag">'+j.reg+'</span></div><p class="mut" style="font-size:14px">'+(kind==='a'?'Dauer etwa '+aDur(cls)+' Std.':'Dauer etwa '+C_DAYS[cls]+' Tage')+'. Im eigenen Wartungshangar am Hub ist es günstiger und der Leerflug entfällt oft. Sonst übernimmt ein externer Betrieb.</p>'+
+  '<div class="row" style="gap:8px;flex-wrap:wrap"><label class="mut" style="display:flex;flex-direction:column;font-size:13px">Werft<select id="mS">'+sites.map(s=>'<option value="'+s.i+'">'+(s.own?'Eigener Hangar · ':'')+esc(APX[s.i].city)+' · '+s.i+'</option>').join('')+'</select></label><label class="mut" style="display:flex;flex-direction:column;font-size:13px">Beginn (UTC)<select id="mD">'+days.join('')+'</select></label><label class="mut" style="display:flex;flex-direction:column;font-size:13px">Uhrzeit<select id="mH">'+[6,8,10,14,18,22].map(h=>'<option value="'+h+'">'+p2(h)+':00</option>').join('')+'</select></label></div>'+
+  '<div id="mInfo" style="margin:10px 0;font-size:14px"></div><div class="row"><button class="pri" id="mGo" data-a="mxgo" data-j="'+j.id+'" data-k="'+kind+'">Check planen</button><button data-a="close">Abbrechen</button></div></div>');
+  $('#mD').value=(d0+1)*24;$('#mH').value=8;
+  const upd=()=>{const c=mxCheck(j,kind,$('#mS').value,+$('#mD').value+ +$('#mH').value);ui.mx=c.ok?c:null;$('#mGo').disabled=!c.ok;$('#mInfo').innerHTML=c.ok?'Kosten Check <b>'+eur(c.cost)+'</b>'+(c.extra>0?' · Leerflüge dafür ca. <b>'+eur(c.extra)+'</b>':'')+'<br>'+fDT(c.l.dep)+' bis '+fDT(c.l.arr):'<span class="bad">'+esc(c.why)+'</span>'};
+  ['mS','mD','mH'].forEach(i=>$('#'+i).onchange=upd);upd()}
+
 /* ================= ENGINE ================= */
 function book(c){for(const k in c){S.cur[k]=(S.cur[k]||0)+c[k];S.cash-=c[k]}}
 function finishLeg(j,l){
   if(l.c.fuel&&l.fi)l.c.fuel*=S.fuelIdx/l.fi;
   book(l.c);j.loc=l.to;
   const fl=l.k==='charter'||l.k==='ferry';
-  if(fl){j.hours+=l.h;S.cur.bh+=l.h;j.dd=j.dd||[];const d0=Math.floor((l.dep-1)/24),d1=Math.floor(l.arr/24);for(let d=d0;d<=d1;d++)if(!j.dd.includes(d))j.dd.push(d)}
+  if(l.k==='mx')mxDone(j,l);
+  if(fl){j.hours+=l.h;j.mh=(j.mh||0)+l.h;j.wear=clamp((j.wear??70)-l.h*.12,0,100);S.cur.bh+=l.h;j.dd=j.dd||[];const d0=Math.floor((l.dep-1)/24),d1=Math.floor(l.arr/24);for(let d=d0;d<=d1;d++)if(!j.dd.includes(d))j.dd.push(d)}
   if(l.k==='ferry'&&l.rev){S.cur.rev+=l.rev}
   if(l.k==='charter'){S.cur.flights++;const b=S.book[l.rid];const late=l.arr0!=null&&l.arr-l.arr0>1;if(late){S.cur.plate=(S.cur.plate||0)+1;if(b)b.late=1}else S.cur.pok=(S.cur.pok||0)+1;
     if(l.rev){S.cur.rev+=l.rev;if(b&&b.r.cust!=null){const C=S.cust[b.r.cust];C.flights++;C.rev+=b.price;C.last=S.t;custRep(C.id,b.late?-6*C.pn:3+(C.pn>1.2?1:0),'Verspätungen')}delete S.book[l.rid]}}
-  if(fl){const nx=j.legs[0];if(!(nx&&nx.jid&&nx.jid===l.jid)){const age=yr(S.t)-j.year;const mo=D(S.t).getUTCMonth(),p=.011*(1+(3-j.cond)*.25)*(1+Math.max(0,age-10)*.03)*((mo<2||mo===11)&&isOut(j)?1.25:1);if(Math.random()<p)aog(j)}}
+  if(fl){const nx=j.legs[0];if(!(nx&&nx.jid&&nx.jid===l.jid)){const age=yr(S.t)-j.year;const mo=D(S.t).getUTCMonth(),p=.011*mxMult(j)*(1+Math.max(0,age-10)*.03)*((mo<2||mo===11)&&isOut(j)?1.25:1);if(Math.random()<p)aog(j)}}
 }
 function aog(j){
-  const f=FX[j.f],days=ri(1,4),cost=Math.round(rf(6e3,25e3)*(1+f.cls*.6));
+  const f=FX[j.f],nh=S.hubs.reduce((a,h)=>Math.min(a,dist(h,j.loc)),1e9),own=S.hubs.some(h=>h===j.loc&&hx(h).mro),days=Math.max(1,ri(1,4)+(nh>300?1:0)+(nh>1500?1:0)-(own?1:0)),cost=Math.round(rf(6e3,25e3)*(1+f.cls*.6)*(nh>300?1.15:1));
   S.cur.maint+=cost;S.cash-=cost;j.ready=S.t+days*24;j.aog=1;
   log(j.reg+': technischer Ausfall in '+APX[j.loc].city+', '+days+' Tag'+(days>1?'e':'')+' am Boden, Reparatur '+eur(cost)+'.');toast(j.reg+' fällt aus (AOG)');
   const n0=S.notes.length;replan(j);const hit=S.notes.slice(0,S.notes.length-n0).filter(n=>n.type==='aog');
@@ -688,7 +720,7 @@ function delay(j,i,dh){const L=j.legs;L[i].dep+=dh;L[i].arr+=dh;
   for(let k=i+1;k<L.length;k++){const pv=L[k-1],l=L[k];if(gnd(l)){if(l.dep<pv.arr){l.dep=pv.arr;if(l.arr<l.dep)l.arr=l.dep}continue}const need=pv.arr+(gnd(pv)?0:TURN);if(l.dep<need){const s=need-l.dep;l.dep+=s;l.arr+=s}else break}}
 function depart(j,l){l.ck=1;if(l.k==='charter'&&l.rid&&loungeAt(l.from)){const b=S.book[l.rid];if(b&&b.r.cust!=null&&!b.lg){b.lg=1;custRep(b.r.cust,1,'')}}if((l.k==='charter'||l.k==='ferry')&&l.from===S.home&&spd&&typeof sndPlane==='function')sndPlane();
   if(l.k==='wait'){if(l.sb&&Math.random()<.3){const days=Math.round((l.arr-l.dep)/24);if(days>=2){const nr=l.dep+24*ri(1,days-1)+ri(-3,3);if(nr>S.t+6)l.early={at:Math.max(S.t+1,nr-rf(6,24)),ret:nr}}}return}
-  if(l.k==='stay')return;
+  if(l.k==='stay'||l.k==='mx')return;
   let dh=0,why='';const st=S.strike&&S.t>=S.strike.a&&S.t<S.strike.b&&(APX[l.from].cc==='FR'||APX[l.to].cc==='FR');
   if(st&&Math.random()<.7){dh=rf(1,4);why='Fluglotsenstreik in Frankreich'}else if(Math.random()<.045*(1.15-.05*crewSkill(j))*(crewGap(j).ok?1:1.1)){dh=rf(.4,2.2);why='Wetter in '+APX[Math.random()<.5?l.from:l.to].city}
   if(dh){delay(j,0,dh);if(l.k==='charter')log(j.reg+' '+l.from+' → '+l.to+' verspätet sich um '+hm(dh)+' ('+why+').')}}
@@ -707,7 +739,7 @@ function processUntil(T){
   for(const o of S.orders.slice()){if(o.at<=T){S.orders.splice(S.orders.indexOf(o),1);deliver(o)}}
 }
 function deliver(o){
-  const f=FX[o.f];const j={id:S.nid++,f:o.f,v:o.v,year:yr(o.at),hours:4,cond:5,own:o.lease?'leasing':'kauf',home:o.hub,loc:o.hub,legs:[],ready:o.at};
+  const f=FX[o.f];const j={id:S.nid++,mh:0,lastC:o.at,wear:100,f:o.f,v:o.v,year:yr(o.at),hours:4,cond:5,own:o.lease?'leasing':'kauf',home:o.hub,loc:o.hub,legs:[],ready:o.at};
   j.reg=regFor(f);
   if(o.lease){j.rate=o.rate;j.depo=o.depo}else{S.cash-=o.price*.8;j.bv=o.price}
   S.jets.push(j);addNote({type:'info',title:j.reg+' braucht eine Crew',text:'Der neue '+f.vars[o.v].n+' braucht '+needP(f.cls)+' Piloten mit Type Rating'+(needF(f.cls)?' und '+needF(f.cls)+' Flugbegleitung':'')+'. Ohne eigene Crew fliegt teure Freelance-Crew. Stelle im Bereich Crew ein oder schule vorhandene Piloten um.'});log('Neuer '+f.vars[o.v].n+' '+j.reg+' in '+apL(o.hub)+' ausgeliefert'+(o.lease?' (Leasing).':', Restzahlung '+eur(o.price*.8)+'.'));toast(j.reg+' ausgeliefert');
@@ -741,7 +773,7 @@ function hourTick(){
   elTick();
 }
 function dayTick(){
-  hotelTick();crewTick();
+  hotelTick();crewTick();mxDay();
   if(curMonth(S.t)!==S.month){closeMonth();S.month=curMonth(S.t)}
   S.market=S.market.filter(m=>m.exp>S.t);while(S.market.length<22)S.market.push(genListing());
   S.hist.push([S.t,S.cash]);if(S.hist.length>800)S.hist.shift();
@@ -813,6 +845,7 @@ function resolve(n,o){
   S.notes=S.notes.filter(x=>x!==n);
   if(n.type==='aog'){const b=S.book[n.d.rid];if(b){if(o===0){S.cash-=n.d.sub;S.cur.sub+=n.d.sub;S.cur.rev+=b.price;custRep(b.r.cust,-4,'einem Subcharter');log('Subcharter für '+b.r.from+' → '+b.r.to+' organisiert ('+eur(n.d.sub)+').')}else{S.cash-=b.price*1.25;S.cur.storno+=b.price*.25;custRep(b.r.cust,-15,'einem Storno');log('Auftrag '+b.r.from+' → '+b.r.to+' storniert, Erstattung '+eur(b.price*1.25)+'.')}delete S.book[n.d.rid];for(const j of S.jets)j.legs=j.legs.filter(l=>l.rid!==n.d.rid||l.dep<=S.t)}}
   if(n.type==='counter'){counterDone(n,o);return}
+  if(n.type==='mx'){if(o===0)ui.tab='mx';return}
   if(n.type==='vip'){if(o===0){S.cash+=n.d.p-n.d.c;S.cur.extra+=n.d.c;S.cur.rev+=n.d.p;custRep(n.d.cust,4,'');log('Sonderwunsch erfüllt.')}else custRep(n.d.cust,-3,'einem abgelehnten Wunsch')}
   dirty=true;
 }
@@ -836,7 +869,7 @@ const ACT={
   row:d=>{if(!ui.sel)return;calc(ui.sel,+d.j)},
   calc:d=>calc(+d.r,+d.j),
   leg:d=>{const j=S.jets.find(x=>x.id==d.j),l=j&&j.legs[+d.i];if(!l)return;const b=l.rid&&S.book[l.rid];
-    modal('<div class="in"><h3>'+j.reg+' · '+(l.k==='ferry'?(l.el&&l.el.st==='gebucht'?'Empty Leg':l.man&&!l.auto?'Verlegung':'Leerflug'):{charter:'Charter',wait:'Standzeit',stay:'Basis'}[l.k])+(l.opt?' (Angebot offen)':'')+'</h3><p>'+(l.k==='wait'?'In '+esc(apL(l.to)):esc(apL(l.from))+' → '+esc(apL(l.to))+' · '+km(l.d)+' · '+hm(l.h))+'<br>'+fDT(l.dep)+' bis '+fDT(l.arr)+'</p><p class="mut">Kosten '+eur(sumC(l.c))+(b?' · Auftrag über '+eur(b.price)+' ('+esc(b.r.client)+', '+b.r.pax+' Pax)':'')+'</p>'+elPart(j,l,+d.i)+'<div class="row" style="margin-top:8px"><button data-a="close">Schließen</button></div></div>');
+    modal('<div class="in"><h3>'+j.reg+' · '+(l.k==='ferry'?(l.el&&l.el.st==='gebucht'?'Empty Leg':l.man&&!l.auto?'Verlegung':'Leerflug'):{charter:'Charter',wait:'Standzeit',stay:'Basis',mx:l.mx==='a'?'Kleiner Check':'Großer Check'}[l.k])+(l.opt?' (Angebot offen)':'')+'</h3><p>'+(l.k==='wait'?'In '+esc(apL(l.to)):esc(apL(l.from))+' → '+esc(apL(l.to))+' · '+km(l.d)+' · '+hm(l.h))+'<br>'+fDT(l.dep)+' bis '+fDT(l.arr)+'</p><p class="mut">Kosten '+eur(sumC(l.c))+(b?' · Auftrag über '+eur(b.price)+' ('+esc(b.r.client)+', '+b.r.pax+' Pax)':'')+'</p>'+elPart(j,l,+d.i)+(l.k==='mx'&&l.dep>S.t?'<button data-a="mxcx" data-j="'+j.id+'" data-i="'+d.i+'">Check absagen</button>':'')+'<div class="row" style="margin-top:8px"><button data-a="close">Schließen</button></div></div>');
     const P=$('#eP');if(P)P.oninput=()=>{const c=chTag(elChance(j,l,+P.value||0));$('#eCh').innerHTML='Buchungschance <b class="'+c[1]+'">'+c[0]+'</b>'}},
   eloffer:d=>{const j=S.jets.find(x=>x.id==d.j),l=j&&j.legs[+d.i];const pr=Math.round(+$('#eP').value||0);if(!l||pr<=0)return;elOffer(j,l,pr);closeModal();toast('Empty Leg angeboten');draw(1)},
   elwd:d=>{const j=S.jets.find(x=>x.id==d.j),l=j&&j.legs[+d.i];if(l)elWithdraw(j,l);closeModal();draw(1)},
@@ -881,6 +914,10 @@ const ACT={
   fireok:d=>{const c=S.crew.find(x=>x.id==d.c);if(!c)return;S.cash-=c.sal*2;S.cur.hire=(S.cur.hire||0)+c.sal*2;S.crew=S.crew.filter(x=>x!==c);S.crew.forEach(m=>{if(m.st==='aktiv')m.sat=clamp(m.sat-3,0,100)});log(c.name+' gekündigt, Abfindung '+eur(c.sal*2)+'.');closeModal();draw(1)},
   train:d=>{const c=S.crew.find(x=>x.id==d.c),f=$('#tr'+d.c)&&$('#tr'+d.c).value;if(!c||!f||c.tr.includes(f))return;const cost=TR_COST[FX[f].cls];if(S.cash<cost){toast('Nicht genug Guthaben');return}S.cash-=cost;S.cur.train=(S.cur.train||0)+cost;
     const days=ri(14,28)+FX[f].cls*2;c.st='training';c.trFam=f;c.trUntil=S.t+days*24;log(c.name+' beginnt Type Rating für '+FX[f].vars[0].n+' ('+days+' Tage, '+eur(cost)+').');toast(c.name+' ist '+days+' Tage im Training');draw(1)},
+  mxplan:d=>mxModal(d.j,d.k),
+  mxgo:d=>{const j=S.jets.find(x=>x.id==d.j),c=ui.mx;if(!j||!c)return;const c2=mxCheck(j,d.k,c.l.to,c.l.dep);if(!c2.ok){toast(c2.why);return}S.nid++;j.legs=c2.rb.legs;log(j.reg+': '+(d.k==='a'?'kleiner':'großer')+' Check geplant ab '+fDT(c2.l.dep)+' in '+apL(c2.l.to)+' ('+eur(c2.cost)+').');closeModal();toast('Check geplant');draw(1)},
+  mxcx:d=>{const j=S.jets.find(x=>x.id==d.j),l=j&&j.legs[+d.i];if(!l||l.k!=='mx')return;j.legs=j.legs.filter(x=>x!==l);const rb=rebuild(j);if(rb.ok)j.legs=rb.legs;log(j.reg+': Check abgesagt.');closeModal();draw(1)},
+  mro:d=>{const x=hx(d.h);if(x.mro)return;const c=MRO_HANGAR.cost*APX[d.h].fee;if(S.cash<c){toast('Nicht genug Guthaben');return}S.cash-=c;S.cur.hub+=c;x.mro=1;log('Wartungshangar in '+apL(d.h)+' gebaut ('+eur(c)+').');toast('Wartungshangar gebaut');draw(1)},
   closehub:d=>{if(S.jets.some(j=>j.home===d.h)){toast('Erst die Jets an eine andere Basis verlegen');return}S.hubs=S.hubs.filter(h=>h!==d.h);log('Hub '+apL(d.h)+' geschlossen.');draw(1)},
   loan:d=>{const a=+d.v;if(a>0){if(S.loan+a>creditLimit()){toast('Kreditrahmen ausgeschöpft');return}S.loan+=a;S.cash+=a}else{const r=Math.min(-a,S.loan);if(S.cash<r){toast('Nicht genug Guthaben');return}S.loan-=r;S.cash-=r}draw(1)},
   save:()=>save(false),
@@ -949,11 +986,11 @@ function mapHTML(){if(!MAP)return '<div class="mapw"><p class="mut" style="paddi
   '<div class="leg"><span><span class="dot" style="background:var(--good)"></span>Charter</span><span><span class="dot" style="background:var(--warn)"></span>Leerflug</span><span><span class="dot" style="background:var(--ink)"></span>am Boden</span><span><span class="dot" style="background:var(--bad)"></span>Ausfall / Event</span><span><span class="dot" style="background:var(--gold)"></span>Hub</span></div>'+
   '<div id="mapInfo">'+infoHTML()+'</div></div>'}
 function infoHTML(){const j=ui.mapSel&&S.jets.find(x=>x.id===ui.mapSel);return (j?'<div class="info"><div class="row"><b>'+j.reg+'</b><span class="mut">'+esc(VAR(j).n)+'</span><button class="sp" data-a="mapsel" data-j="'+j.id+'" style="min-height:30px;padding:2px 10px">Schließen</button></div><div class="st" style="margin-top:4px">'+esc(jetStatus(j)[1])+'</div>'+(j.legs.length?'<div class="mut" style="font-size:13px;margin-top:4px">'+j.legs.slice(0,3).map(legTxt).join('<br>')+'</div>':'')+'</div>':'')}
-const legTxt=l=>(l.k==='stay'?'Zurück an Basis '+l.to:l.k==='wait'?(l.sb?'Standby ':'Standzeit ')+l.to:(l.k==='charter'?'Charter ':l.el&&l.el.st==='gebucht'?'Empty Leg ':l.man&&!l.auto?'Verlegung ':'Leerflug ')+l.from+'→'+l.to)+' '+fDT(l.dep)+(l.opt?' (Option)':'');
+const legTxt=l=>(l.k==='mx'?(l.mx==='a'?'Kleiner Check ':'Großer Check ')+l.to:l.k==='stay'?'Zurück an Basis '+l.to:l.k==='wait'?(l.sb?'Standby ':'Standzeit ')+l.to:(l.k==='charter'?'Charter ':l.el&&l.el.st==='gebucht'?'Empty Leg ':l.man&&!l.auto?'Verlegung ':'Leerflug ')+l.from+'→'+l.to)+' '+fDT(l.dep)+(l.opt?' (Option)':'');
 
 /* ================= DARSTELLUNG ================= */
 function specTable(f,v){return '<div class="spec"><div><small>Klasse</small>'+CLS[f.cls]+'</div><div><small>Passagiere</small>bis '+f.pax+'</div><div><small>Reichweite</small>'+km(v.rng)+'</div><div><small>Reisegeschw.</small>'+f.spd+' km/h</div><div><small>Startstrecke</small>'+nf.format(f.rwy)+' m</div><div><small>Verbrauch</small>'+nf.format(f.fuel)+' kg/h</div><div><small>Crew</small>'+C_CREWN[f.cls]+(f.sp?' (Single-Pilot zugelassen)':'')+'</div><div><small>Kosten/Std. var.</small>'+eurF(f.fuel*FUEL*(S?S.fuelIdx:1)+f.mnt*USD)+'</div><div><small>Charterrate Markt</small>'+eurF(C_RATE[f.cls])+'/h</div></div>'+(f.unpaved?'<p class="gold" style="font-size:13px;margin:4px 0">Zugelassen für unbefestigte Pisten.</p>':'')}
-function shortSt(j){if(j.aog&&j.ready>S.t)return ['bad','Ausfall in '+j.loc];if(j.ready>S.t)return ['warn','Überführung'];const l=j.legs[0];if(l&&l.dep<=S.t){if(l.k==='wait')return ['gold',(l.sb?'Standby in ':'Wartet in ')+l.to];return [l.k==='charter'?'good':'warn','Fliegt → '+l.to+' an '+fT(l.arr)]}return ['line','Am Boden '+j.loc]}
+function shortSt(j){if(j.aog&&j.ready>S.t)return ['bad','Ausfall in '+j.loc];if(j.ready>S.t)return ['warn','Überführung'];const l=j.legs[0];if(l&&l.dep<=S.t){if(l.k==='mx')return ['warn','In Wartung bis '+fDT(l.arr)];if(l.k==='wait')return ['gold',(l.sb?'Standby in ':'Wartet in ')+l.to];return [l.k==='charter'?'good':'warn','Fliegt → '+l.to+' an '+fT(l.arr)]}return ['line','Am Boden '+j.loc]}
 function jetStatus(j){
   if(j.aog&&j.ready>S.t)return ['bad','Technischer Ausfall in '+APX[j.loc].city+' bis '+fDT(j.ready)];
   if(j.ready>S.t)return ['warn','Überführung, bereit ab '+fDT(j.ready)];
@@ -967,7 +1004,7 @@ function top(){
   const pnl=result(S.cur);$('#tD').textContent=fDT(S.t);const c=$('#tC');c.textContent=eur(S.cash);c.className='num'+(S.cash<0?' bad':'');const pe=$('#tP');pe.textContent=eur(pnl);pe.className='num '+(pnl<0?'bad':'good');
   document.querySelectorAll('.spd button').forEach(b=>b.classList.toggle('on',+b.dataset.s===spd));const ap=$('#tAP');if(ap)ap.checked=!!S.ap;
 }
-function navDraw(){const key=Math.floor(S.t)+'|'+S.reqs.length+'|'+S.quotes.length+'|'+S.jets.map(j=>j.legs.length+':'+j.ready).join(',');if(ui.navK!==key){ui.navK=key;ui.navN=S.reqs.filter(r=>!r.q&&S.jets.some(j=>plan(j,r).ok)).length}const n=ui.navN,nn=S.notes.filter(x=>x.type!=='info').length;$('#nav').innerHTML=[['dash','Übersicht',nn,'r'],['dispo','Dispo',n],['fleet','Flotte'],['cust','Kunden'],['comp','Wettbewerb'],['crew','Crew',S.jets.filter(j=>!crewGap(j).ok).length,'r'],['market','Jetmarkt'],['hubs','Hubs'],['fin','Finanzen']].map(([t,l,b,c])=>'<button data-a="tab" data-t="'+t+'" class="'+(ui.tab===t?'on':'')+'">'+l+(b?'<span class="badge '+(c||'')+'">'+b+'</span>':'')+'</button>').join('')}
+function navDraw(){const key=Math.floor(S.t)+'|'+S.reqs.length+'|'+S.quotes.length+'|'+S.jets.map(j=>j.legs.length+':'+j.ready).join(',');if(ui.navK!==key){ui.navK=key;ui.navN=S.reqs.filter(r=>!r.q&&S.jets.some(j=>plan(j,r).ok)).length}const n=ui.navN,nn=S.notes.filter(x=>x.type!=='info').length;$('#nav').innerHTML=[['dash','Übersicht',nn,'r'],['dispo','Dispo',n],['fleet','Flotte'],['cust','Kunden'],['comp','Wettbewerb'],['crew','Crew',S.jets.filter(j=>!crewGap(j).ok).length,'r'],['mx','Wartung',S.jets.filter(j=>{const st=mxState(j);return (st.aSoon&&!mxPlanned(j,'a'))||(st.cSoon&&!mxPlanned(j,'c'))}).length,'r'],['market','Jetmarkt'],['hubs','Hubs'],['fin','Finanzen']].map(([t,l,b,c])=>'<button data-a="tab" data-t="'+t+'" class="'+(ui.tab===t?'on':'')+'">'+l+(b?'<span class="badge '+(c||'')+'">'+b+'</span>':'')+'</button>').join('')}
 function notesHTML(){if(!S.notes.length)return '';return '<div class="notes">'+S.notes.slice(0,6).map(n=>'<div class="note '+(n.red?'red':n.type==='info'?'info':'')+'"><div class="row"><b>'+esc(n.title)+'</b>'+(n.due&&n.type!=='info'?'<span class="sp mut num" style="font-size:13px">Frist '+fDT(n.due)+'</span>':'')+'</div><p>'+esc(n.text)+'</p><div class="row">'+(n.opts?n.opts.map((o,i)=>'<button class="'+(i===0?'pri':'')+'" data-a="note" data-n="'+n.id+'" data-o="'+i+'">'+esc(o)+'</button>').join(''):'<button data-a="dismiss" data-n="'+n.id+'">Verstanden</button>')+'</div></div>').join('')+'</div>'}
 const V={};
 V.dash=()=>{
@@ -993,7 +1030,7 @@ function boardHTML(PC){
     {let cur=Math.max(S.t,j.ready),loc=j.loc;const L=j.legs;let i0=0;if(L[0]&&L[0].dep<=S.t){cur=L[0].arr;loc=L[0].to;i0=1}
       for(let i=i0;i<=L.length;i++){const nd=i<L.length?L[i].dep:Infinity,gap=nd-cur;const aw=(Math.min(nd,t0+span)-Math.max(cur,t0))*px-10;if(cur<t0+span&&aw>30)bars+='<div class="gl" style="left:'+(X(Math.max(cur,t0))+5)+'px;max-width:'+aw+'px">'+loc+(gap>=6&&aw>150?(nd===Infinity?' · frei':' · frei bis '+fDT(nd)):'')+'</div>';if(i<L.length){cur=L[i].arr;loc=L[i].to}}}
     S.quotes.filter(q=>q.jid===j.id&&q.legs).forEach(q=>q.legs.forEach(l=>{if(l.k!=='wait')bars+=bar(l,'opt','title="Angebot offen: '+eur(q.price)+'"','Angebot')}));
-    j.legs.forEach((l,i)=>{const lab=l.k==='wait'?(l.sb?'Standby ':'Standzeit ')+l.to:l.k==='stay'?'Basis':(l.el&&l.el.st!=='verfallen'?(l.el.st==='gebucht'?'Empty Leg ':'EL? '):'')+l.from+' → '+l.to;bars+=bar(l,l.k+(l.man?' man':'')+(l.el?' el-'+l.el.st:''),'data-a="leg" data-j="'+j.id+'" data-i="'+i+'" title="'+esc(legTxt(l))+'"',lab)});
+    j.legs.forEach((l,i)=>{const lab=l.k==='mx'?(l.mx==='a'?'Check ':'Großer Check ')+l.to:l.k==='wait'?(l.sb?'Standby ':'Standzeit ')+l.to:l.k==='stay'?'Basis':(l.el&&l.el.st!=='verfallen'?(l.el.st==='gebucht'?'Empty Leg ':'EL? '):'')+l.from+' → '+l.to;bars+=bar(l,l.k+(l.man?' man':'')+(l.el?' el-'+l.el.st:''),'data-a="leg" data-j="'+j.id+'" data-i="'+i+'" title="'+esc(legTxt(l))+'"',lab)});
     let lab2='';
     if(r){const p=(PC&&PC.get(r.id)?PC.get(r.id).find(x=>x.j===j).p:plan(j,r));if(p.ok){[...p.newF,...p.jobLegs].forEach(l=>{bars+=bar(l,'gh '+l.k,'',l.k==='wait'?'Standby':l.from+' → '+l.to)});lab2='<div class="ok">Vollkosten '+eur(p.cost+p.fix)+(p.fd<0?' · spart Leerflug':'')+'</div>'}else lab2='<div class="why">'+esc(p.why)+'</div>'}
     const ss=shortSt(j),cg=crewGap(j);return '<div class="br" data-row="'+j.id+'"><div class="lab"><b>'+j.reg+'</b>'+(cg.ok?'':' <span class="bad" style="font-size:12px">Crew fehlt</span>')+' <span class="mut" style="font-size:12px">'+esc(VAR(j).n)+'</span> <button data-a="pos" data-j="'+j.id+'" style="min-height:26px;padding:1px 8px;font-size:12px">Verlegen</button><div style="font-size:12px"><span class="dot" style="background:var(--'+ss[0]+')"></span>'+esc(ss[1])+'</div>'+lab2+'</div><div class="trk" style="width:'+W+'px" data-a="row" data-j="'+j.id+'">'+bars+'</div></div>'}).join('');
@@ -1057,7 +1094,7 @@ V.hubs=()=>{const opts=AP.filter(a=>!S.hubs.includes(a.icao)).sort((a,b)=>a.cc.l
   '<p style="margin:6px 0">Hangar: <b>'+Math.min(js.length,sz.slots)+' / '+sz.slots+'</b> Plätze belegt'+(out?' · <span class="warn">'+out+' Jet'+(out>1?'s':'')+' draußen (+'+eur(OUT_FEE*a.fee)+'/Monat je Jet, im Winter häufiger Ausfälle)</span>':'')+'</p>'+
   '<p style="margin:6px 0">Miete '+eur(9000*a.fee*sz.rent)+'/Monat'+(x.lounge?' · Lounge '+eur(LOUNGE.rent*a.fee)+'/Monat':'')+' · Übernachtung woanders ab '+eur(2*HOTEL)+' je Crew</p>'+
   '<p class="mut" style="margin:0 0 8px">'+(js.length?js.map(j=>j.reg).join(', '):'Keine Jets stationiert')+(rc?' · '+rc+' regionale Stammkunden':'')+'</p>'+
-  '<div class="row" style="gap:6px">'+(nx?'<button data-a="hubup" data-h="'+h+'">Ausbau auf '+nx.n+' ('+nx.slots+' Plätze) · '+eur(nx.cost*a.fee)+'</button>':'')+(x.lounge?'<span class="tag g">FBO-Lounge</span>':'<button data-a="lounge" data-h="'+h+'">FBO-Lounge · '+eur(LOUNGE.cost*a.fee)+'</button>')+(h!==S.home?'<button data-a="closehub" data-h="'+h+'">Schließen</button>':'')+'</div>'+
+  '<div class="row" style="gap:6px">'+(nx?'<button data-a="hubup" data-h="'+h+'">Ausbau auf '+nx.n+' ('+nx.slots+' Plätze) · '+eur(nx.cost*a.fee)+'</button>':'')+(x.lounge?'<span class="tag g">FBO-Lounge</span>':'<button data-a="lounge" data-h="'+h+'">FBO-Lounge · '+eur(LOUNGE.cost*a.fee)+'</button>')+(x.mro?'<span class="tag g">Wartungshangar</span>':'<button data-a="mro" data-h="'+h+'">Wartungshangar · '+eur(MRO_HANGAR.cost*a.fee)+'</button>')+(h!==S.home?'<button data-a="closehub" data-h="'+h+'">Schließen</button>':'')+'</div>'+
   (x.lounge?'':'<p class="mut" style="font-size:12px;margin:6px 0 0">Lounge: Kunden ab hier zahlen etwa 5 % mehr, Stammkunden sind nach jedem Abflug etwas zufriedener.</p>')+'</div>'}).join('')+'</div>'+
   '<div class="panel"><h3>Neuen Hub eröffnen</h3><div class="row" style="margin-top:10px"><select data-c="newhub" aria-label="Flughafen"><option value="">Flughafen wählen</option>'+opts.map(a=>'<option value="'+a.icao+'" '+(ui.newHub===a.icao?'selected':'')+'>'+CC[a.cc]+' – '+esc(a.city)+' ('+a.icao+')</option>').join('')+'</select>'+(ui.newHub?'<span>Einrichtung <b>'+eur(120000*APX[ui.newHub].fee)+'</b>, danach '+eur(9000*APX[ui.newHub].fee)+'/Monat · klein mit 2 Hangarplätzen · bringt 2–3 regionale Stammkunden</span><button class="pri" data-a="openhub">Eröffnen</button>':'')+'</div></div></div>'};
 const cStars=n=>'★'.repeat(n)+'<span class="mut">'+'★'.repeat(5-n)+'</span>';
@@ -1076,6 +1113,15 @@ V.crew=()=>{const cj=S.jets.map(j=>{const g=crewGap(j),cap=crewCap(j),dd=(j.dd||
   '<h3>Besetzung je Jet</h3><div class="grid">'+cj+'</div>'+
   '<div class="panel"><h3>Team ('+S.crew.length+')</h3><div class="scroll"><table><tr><th>Name</th><th>Type Ratings</th><th>Können</th><th>Zufriedenheit</th><th class="r">Gehalt</th><th>Jet</th><th></th></tr>'+S.crew.map(row).join('')+'</table></div><p class="mut" style="font-size:13px">Zufriedenheit sinkt bei mehr als 12 Einsatztagen pro Person und Monat. Unter 25 kündigen Leute. Kündigen kostet zwei Monatsgehälter.</p></div>'+
   '<h3>Personalmarkt</h3><div class="grid">'+(S.pool||[]).map(cand).join('')+'</div></div>'};
+V.mx=()=>{const cards=S.jets.map(j=>{const st=mxState(j),cls=FX[j.f].cls,pa=mxPlanned(j,'a'),pc=mxPlanned(j,'c'),w=Math.round(j.wear??70);
+  return '<div class="panel" style="margin:0"><div class="row"><h3>'+j.reg+'</h3><span class="mut" style="font-size:13px">'+esc(VAR(j).n)+'</span><span class="sp tag '+(st.aOver||st.cOver?'r':st.aSoon||st.cSoon?'a':'g')+'">'+(st.aOver||st.cOver?'überfällig':st.aSoon||st.cSoon?'bald fällig':'in Ordnung')+'</span></div>'+
+  '<p style="margin:6px 0 2px">Technischer Zustand <b>'+w+' %</b></p>'+repBar(w)+
+  '<p style="margin:8px 0 2px">Kleiner Check: '+(pa?'<span class="good">geplant ab '+fDT(pa.dep)+' in '+pa.to+'</span>':'<b class="'+(st.aOver?'bad':st.aSoon?'warn':'')+'">'+(st.aOver?'seit '+Math.round(-st.aLeft)+' h überfällig':'in '+Math.round(st.aLeft)+' Flugstunden')+'</b>')+' <span class="mut">· ca. '+eur(A_COST[cls])+', '+aDur(cls)+' Std.</span></p>'+
+  '<p style="margin:2px 0 8px">Großer Check: '+(pc?'<span class="good">geplant ab '+fDT(pc.dep)+' in '+pc.to+'</span>':'<b class="'+(st.cOver?'bad':st.cSoon?'warn':'')+'">'+(st.cOver?'seit '+Math.round(-st.cLeft)+' Tagen überfällig':'fällig am '+fD(cDue(j)))+'</b>')+' <span class="mut">· ca. '+eur(C_COST[cls])+', '+C_DAYS[cls]+' Tage</span></p>'+
+  '<div class="row" style="gap:6px">'+(pa?'':'<button data-a="mxplan" data-j="'+j.id+'" data-k="a">Kleinen Check planen</button>')+(pc?'':'<button data-a="mxplan" data-j="'+j.id+'" data-k="c">Großen Check planen</button>')+'</div></div>'}).join('');
+  const own=S.hubs.filter(h=>hx(h).mro);
+  return '<div class="band" style="background-image:url(img/wartungshalle.webp)"><div><h1>Wartung</h1><p>Mit jeder Flugstunde nutzt sich ein Jet ab. Kleine Checks alle '+MX_A+' Flugstunden, ein großer Check einmal im Jahr. Gepflegte Jets fallen seltener aus, überfällige deutlich öfter.</p></div></div><div class="wrap"><div class="grid">'+cards+'</div>'+
+  '<div class="panel"><h3>Werften</h3><p class="mut" style="font-size:14px">'+(own.length?'Eigener Wartungshangar in '+own.map(h=>esc(APX[h].city)).join(', ')+': Checks 30 % günstiger, Ausfälle dort schneller repariert. ':'Noch kein eigener Wartungshangar. Du kannst ihn im Bereich Hubs bauen. ')+'Externe Betriebe: '+MRO.map(i=>esc(APX[i].city)).join(', ')+'.</p></div></div>'};
 V.fin=()=>{const lim=creditLimit(),cols=S.pl.slice(-5).concat([{m:'laufend',...S.cur}]);
   return '<div class="wrap"><h2>Finanzen</h2><div class="kpis"><div class="kpi"><small>Kontostand</small><b class="num">'+eur(S.cash)+'</b></div><div class="kpi"><small>Kredit</small><b class="num">'+eur(S.loan)+'</b><span class="mut">Rahmen '+eur(lim)+' · 6,5 % p. a.</span></div><div class="kpi"><small>Flottenwert (Eigentum)</small><b class="num">'+eur(fleetVal())+'</b></div><div class="kpi"><small>Eigenkapital</small><b class="num">'+eur(S.cash+fleetVal()-S.loan+S.jets.reduce((a,j)=>a+(j.depo||0),0))+'</b><span class="mut">Kasse + Jets + Kautionen − Kredit</span></div></div>'+
   '<div class="panel"><h3>Kontostand im Verlauf</h3><div class="fig" id="cf"><svg id="cs" role="img" aria-label="Kontostand im Verlauf"></svg><div class="tip" id="ct"></div></div></div>'+
@@ -1175,7 +1221,7 @@ let rsz=0;addEventListener('resize',()=>{clearTimeout(rsz);rsz=setTimeout(()=>{m
 fetch('map.json').then(r=>r.json()).then(m=>{MAP=m;if(S&&ui.tab==='dash')draw(1)}).catch(()=>{});
 const boot=d=>{if(d&&d.jets){S=migrate(d);$('#start').style.display='none';speed(1);draw(1)}else{loadLocal();showStart()}connect()};
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??null);
-window.__jet={get S(){return S},advance,plan,sendQuote,answer,calc,rivalBids,FAM,AP,ui,draw,SND,crewForJet};
+window.__jet={get S(){return S},advance,plan,sendQuote,answer,calc,rivalBids,FAM,AP,ui,draw,SND,crewForJet,mxState,mxPlanned,mxAuto};
 }
 </script>
 </body>

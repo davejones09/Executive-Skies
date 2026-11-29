@@ -52,10 +52,11 @@ Alles steckt in `index.html` (CSS + ein `<script>`-Block). Die Abschnitte im Scr
 - **Stammkunden:** Ruf 0–100. Pünktlich +3, verspätet (> 1 h) −6×Anspruch, Subcharter −4, Storno −15, Wunsch erfüllt +4/abgelehnt −3. Ab 80 Direktanfragen, unter 25 Abwanderung zur Konkurrenz, ab 40 Rückkehr. Kunden mit hohem Anspruch vergleichen monatlich die Pünktlichkeit mit der Konkurrenz.
 - **Hubs:** Abschnitt `HUBS`. `S.hubX[icao]={sz,lounge}` (`hx`), Größen `HUB_SZ` (2/5/10 Plätze), Kosten `hubMonthly()`, Jets über Kapazität stehen draußen (`isOut`, Parkgebühr, Winter-AOG ×1,25). Crew-Übernachtungen: `nightsCost` im Plan (`p.hotel`), gebucht täglich in `hotelTick` (`S.cur.hotel`). ~30 % der Anfragen ab Hub, ~12 % zum Hub (`genReq`). Lounge: Budget +5 %, Ruf +1 je Abflug. Neue Hubs bringen `regionalCusts` (`C.reg=1`).
 - **Crew:** Abschnitt `CREW`. `S.crew` (Rolle `cpt|fo|fa`, `tr` = Familien-IDs, `sk` 1–5, `sat`, `sal`, `jet`, `st` aktiv|training), `S.pool` Personalmarkt (`poolTick`, Sonderpiloten Emil/Julia mit `sp`). Bedarf `needP`/`needF`, Status `crewGap`, Kapazität `crewCap` = 16 Tage pro Person; Rest Freelance in `crewMonth` (Monatsabschluss, auch Gehälter, Zufriedenheit, Kündigungen). Type Rating: `train`, fertig in `crewTick`. Verspätungschance × (1,15 − 0,05 × Können).
+- **Wartung:** Abschnitt `WARTUNG`. `j.wear` 0–100, `j.mh` Stunden seit kleinem Check (`MX_A` = 200), `j.lastC` letzter großer Check (jährlich). Checks sind Legs `k:'mx'` (`mx:'a'|'c'`, Boden wie `stay`), geplant über `mxCheck`/`mxModal`, automatisch über `mxAuto` (Sim-Bot, später Disponent), fertig in `mxDone`. Werften: `MRO` plus eigener Hangar `hx(h).mro` (−30 %). AOG-Chance × `mxMult` (Zustand, überfällig ×2). `mxDay` meldet fällige Checks.
 - **Start:** Drei Startjets in `STARTERS` (Phenom 100, Citation M2, HondaJet, Wert ca. 1,5–2 Mio. €, Rest bis 3 Mio. € als Kapital). Firmenname zufällig aus `NM1`/`NM2` (`randName`).
 - **Spielstand-Kompatibilität:** Bei Strukturänderungen `S.v` erhöhen und `migrate()` erweitern. Alte Spielstände müssen ladbar bleiben.
 
-### Balance (Stand v0.12)
+### Balance (Stand v0.13)
 
 - Crew: max. 13 h Dienst, danach 10 h Ruhe; eigene Crew reicht für 16 Einsatztage pro Person, darüber Freelance (`FREE_DAY` = 1.400 €/Tag/Position).
 - Betriebsgemeinkosten: 10.000 € + 4.500 €/Jet + 2.500 €/Pilot im Monat. Crew-Übernachtung: 190 € × Crewgröße × Gebührenfaktor pro Nacht.
@@ -98,5 +99,5 @@ Bewährt hat sich ein Bot, der über mehrere Spielmonate Angebote abgibt. Dabei 
 
 - **B2:** Disponent mit Regeln (Mindestmarge, max. Leerflug, Aufschlag, Ad-hoc, Stammkunden zuerst); Grundsatz aus Flaggschiff: Automatisierung nur mit angestelltem Personal, jede Effizienz-Regel hat auch einen Nachteil. Dazu Kundenbeschwerden, Konjunktur, Fachmagazin-Bewertungen.
 - **Später:** PWA fürs iPhone (App-Icon nötig), drei Speicherplätze, Schwierigkeitsgrade, optionales Tutorial, Code in `js/` und `css/` aufteilen.
-- **Phase 2:** Crews (Musterberechtigungen, Dienstpläne, Einstellen), Wartung (Checks mit Standzeiten), AOC/CAMO.
+- **Phase 2:** AOC/CAMO (Crews und Wartung sind seit v0.12/v0.13 drin).
 - **Phase 3/4:** Feinschliff, Meilensteine, Balancing.
