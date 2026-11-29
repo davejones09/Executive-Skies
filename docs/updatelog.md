@@ -301,7 +301,7 @@ Die neueste Version steht am Ende. Jede Version baut auf der vorherigen auf; Spi
 - Empty Legs in den Finanzen: eigene GuV-Zeile „Empty-Leg-Umsatz“ und eine Übersicht mit angeboten, gebucht, verfallen, Quote und Durchschnittspreis vom Markt.
 - Live-Karte: Jets auf einem gebuchten Empty Leg sind grün markiert und zeigen „Empty Leg · x Pax“.
 
-## v0.17.1 · Musterberechtigungen und Wartungsanzeige · aktuell
+## v0.17.1 · Musterberechtigungen und Wartungsanzeige
 
 *Verwandte Jets teilen sich ein Type Rating, und Jets in der Werft sind klar als Wartung erkennbar.*
 
@@ -316,9 +316,25 @@ Die neueste Version steht am Ende. Jede Version baut auf der vorherigen auf; Spi
 - Während eines Checks steht der Jet blau auf der Karte mit „Wartung bis …“, statt als Leerflug zu fliegen.
 - Status in Übersicht und Dispo: „Wartung (kleiner/großer Check) in … bis …“, Wartungsblöcke im Umlaufplan blau mit eigener Legende.
 
+## v0.18 · Spielstände und Spielmodus · aktuell
+
+*Drei Speicherplätze und ein Modus für kürzere Spielsessions.*
+
+**NEU**
+
+- Drei Speicherplätze: Der Startbildschirm zeigt alle Spielstände mit Firmenname, Modus, Datum, Flotte und Kontostand. Weiterspielen oder löschen (mit Rückfrage). Ein neues Spiel landet im ersten freien Platz.
+- Spielmodus beim Gründen: „Realistisch“ wie bisher oder „Spiel“. Im Spielmodus bleiben die Marktpreise gleich, aber Fixkosten (Gehälter, Gemeinkosten, Hangar, Versicherung, Hubs) sinken um 40 %, es kommen 30 % mehr Anfragen, Budgets liegen etwas höher, Ausfälle halbieren sich, Startkapital 5 statt 3 Mio. €.
+- Der Modus wird einmal gewählt und bleibt für den Spielstand fest. Er steht beim Spielstand und in den Einstellungen.
+
+**VERBESSERT**
+
+- Der bisherige Spielstand liegt automatisch in Platz 1 und läuft als „Realistisch“ weiter.
+- „Neues Spiel“ in den Einstellungen speichert den laufenden Stand und führt zur Spielstand-Übersicht.
+- Import lädt in den aktuellen Speicherplatz.
+
 ## Als Nächstes geplant
 
-- v0.18: Balance-Durchgang mit realistischerem Test-Bot.
+- v0.19: Balance-Durchgang mit realistischerem Test-Bot, für beide Spielmodi.
 - Spezialflughäfen (z. B. Courchevel, London City, Lugano) mit besonders geschulten Piloten und höheren Preisen.
 - Kabine aufwerten (WLAN, Sitze, Bett) gegen Standzeit, für bessere Preise und Ruf bei VIPs.
 - Jahresabschluss mit Steuern, Bilanz, Branchen-Ranking und Meilensteinen.
