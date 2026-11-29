@@ -6,10 +6,19 @@ Spielbar im Browser, ohne Build-Schritt. Deployment über GitHub Pages (Branch `
 ## Zusammenarbeit
 
 - Sprache: Deutsch, locker. Kurze, klare Antworten.
-- **Vor jedem Bauen erst einen Plan vorlegen und auf „Updaten“ warten.** Kurzes Feedback von David wird als Korrektur verstanden.
+- Kurzes Feedback von David wird als Korrektur verstanden.
 - Neue Features in Phasen und Teilen planen, nicht alles auf einmal.
-- Jede Änderung auf einem eigenen Branch mit Pull Request, nicht direkt auf `main`.
-- Nach jeder Änderung testen (siehe unten) und dabei auch auf Balance achten, nicht nur auf Fehler.
+- Das Repo ist öffentlich: keine persönlichen Daten in Code, Commits oder Doku.
+
+## Ablauf bei Updates (wie bei Flaggschiff)
+
+1. Plan vorlegen und dabei sagen, welche neuen Bilder gebraucht werden (Motiv, Format, Dateiname).
+2. David lädt die Bilder in den Ordner `neue-bilder/` hoch und schreibt „Bereit für Update“. Dann `git pull origin main`, Bilder prüfen, freistellen bzw. komprimieren und nach `img/` übernehmen.
+3. **Erst bauen, wenn David „Updaten“ schreibt.**
+4. Testen (siehe unten): Handy (400 px) und PC (1440 px), keine JavaScript-Fehler, ein alter Spielstand lädt noch, `node tools/simulation.js` für die Balance.
+5. `VERSION` in `index.html` erhöhen, bei Strukturänderungen auch `S.v` und `migrate()`.
+6. Updatelog fortschreiben (`docs/updatelog.md`, neueste Version am Ende, „· aktuell“ nur bei der neuesten) und `python3 tools/updatelog_pdf.py` für `docs/Updatelog.pdf` ausführen.
+7. Eigener Branch und Pull Request auf `main`. David merged selbst.
 
 ## Aufbau
 
@@ -23,12 +32,13 @@ Alles steckt in `index.html` (CSS + ein `<script>`-Block). Die Abschnitte im Scr
 | `ZUSTAND` | Spielstand `S`, `newGame()`, `migrate()` für alte Spielstände |
 | `KOSTEN & PLANUNG` | `flightCost`, `rebuild()` (Umlauf neu aufbauen, Leerflüge automatisch, Crew-Dienstzeit), `jobsFor`, `plan()` |
 | `MARKT & ANFRAGEN` | Gebrauchtmarkt, `genReq()` (Vorlaufzeiten, Lückenfüller, Standby) |
+| `WETTBEWERB & KUNDEN` | `VERSION`, KI-Betreiber `RIVALS` (Gebote `rivalBids`, Monatsabschluss `rivalsMonth`), Stammkunden `CUSTS` (Ruf `custRep`, `custMonth`), Newsletter `news()`, `overhead()` |
 | `ENGINE` | Zeitschleife `advance` → `processUntil`, `hourTick`, `dayTick`, `closeMonth`, Ausfälle (AOG), Verspätungen, vorzeitiger Standby-Rückflug |
 | `ANGEBOTE & MELDUNGEN` | `sendQuote`, `answer` (Kundenentscheidung), Sonderwünsche, Meldungen (`notes`) |
 | `AKTIONEN` | `ACT`: alle Klick-Handler (`data-a="…"`), Änderungen über `data-c="…"` |
 | `KALKULATOR` | Angebots-Kalkulator-Modal |
 | `KARTE` | Live-Karte (Mercator, Parameter aus `map.json`) |
-| `DARSTELLUNG` | Views `V.dash`, `V.dispo`, `V.fleet`, `V.market`, `V.hubs`, `V.fin`, `draw()` |
+| `DARSTELLUNG` | Views `V.dash`, `V.dispo`, `V.fleet`, `V.cust`, `V.comp`, `V.market`, `V.hubs`, `V.fin`, `draw()` |
 | `SPEICHERN` | localStorage `jetsim-save` (+ optional Claude-Artifact-DB, auf GitHub Pages inaktiv) |
 
 ### Wichtige Konzepte
@@ -37,13 +47,16 @@ Alles steckt in `index.html` (CSS + ein `<script>`-Block). Die Abschnitte im Scr
 - **Einplanen:** `plan(j,r)` baut den Umlauf mit dem neuen Auftrag neu auf und liefert Mehrkosten (inkl. eingesparter Leerflüge). Erst bei Zusage wird `j.legs = p.legs` gesetzt.
 - **Angebote** blockieren keinen Jet. Bei einer Zusage werden kollidierende Angebote desselben Jets zurückgezogen.
 - **Umsatz** zählt in der GuV erst beim Fliegen (`rev` am letzten Charter-Leg), Geld kommt bei Zusage aufs Konto.
+- **Konkurrenz:** Die vier KI-Betreiber bieten nur, wenn ein Jet passt und frei in der Nähe steht (max. 1.600 km). Dazu bieten oft „andere Anbieter“ ohne Namen. Der Kunde wählt nach `score(Preis, Ruf)`. Anfragen ohne unser Angebot gehen beim Ablauf an die Konkurrenz (`settleLost`).
+- **Stammkunden:** Ruf 0–100. Pünktlich +3, verspätet (> 1 h) −6×Anspruch, Subcharter −4, Storno −15, Wunsch erfüllt +4/abgelehnt −3. Ab 80 Direktanfragen, unter 25 Abwanderung zur Konkurrenz, ab 40 Rückkehr. Kunden mit hohem Anspruch vergleichen monatlich die Pünktlichkeit mit der Konkurrenz.
 - **Spielstand-Kompatibilität:** Bei Strukturänderungen `S.v` erhöhen und `migrate()` erweitern. Alte Spielstände müssen ladbar bleiben.
 
-### Balance (Stand Teil A)
+### Balance (Stand v0.5)
 
-- Crew: max. 13 h Dienst, danach 10 h Ruhe; ab 17 Einsatztagen/Monat Freelance-Crew (950 €/Tag/Pilot).
-- Anfragen pro Tag: `8 + 4×Hubs + 1,5×Jets` (max. 60), 18 % Lückenfüller.
-- Ziel: guter Monat mit 2 Jets und ~140 Blockstunden endet leicht im Plus. Ein Jet allein ≈ ±0.
+- Crew: max. 13 h Dienst, danach 10 h Ruhe; ab dem 16. Einsatztag im Monat Freelance-Crew (`FREE_DAY` = 1.400 €/Tag/Pilot).
+- Betriebsgemeinkosten: 12.000 € + 6.000 €/Jet + 2.500 €/Pilot im Monat.
+- Allgemeine Anfragen pro Tag: `7 + 3,5×Hubs + 1,6×Jets` (max. 55), 18 % Lückenfüller, dazu rund 2,5 Stammkunden-Anfragen am Tag.
+- Ziel laut `tools/simulation.js`: Ein Bot, der knapp unter Marktpreis anbietet, verdient mit einem oder zwei Jets im Schnitt etwa 20.000–50.000 € im Monat, mit Ausreißern durch Ausfälle. Deutlich mehr heißt: zu leicht.
 - Zeit: 1× = 1 Spielstunde in 15 s.
 
 ## Testen
@@ -52,7 +65,9 @@ Alles steckt in `index.html` (CSS + ein `<script>`-Block). Die Abschnitte im Scr
 python3 -m http.server 8765   # im Repo-Ordner
 ```
 
-Dann mit Headless-Chrome (puppeteer-core) testen. `window.__jet` gibt Zugriff auf `S`, `advance`, `plan`, `sendQuote`, `draw` und `ui`.
+Balance prüfen: `node tools/simulation.js` (braucht `puppeteer-core` und Chrome, Details im Skriptkopf).
+
+Dazu mit Headless-Chrome (puppeteer-core) testen. `window.__jet` gibt Zugriff auf `S`, `advance`, `plan`, `sendQuote`, `draw` und `ui`.
 Bewährt hat sich ein Bot, der über mehrere Spielmonate Angebote abgibt. Dabei prüfen:
 
 - keine JavaScript-Fehler
@@ -69,6 +84,7 @@ Bewährt hat sich ein Bot, der über mehrere Spielmonate Angebote abgibt. Dabei 
 
 ## Fahrplan
 
-- **Teil B:** KI-Konkurrenz (3–4 Betreiber mit Flotten und Preisstrategie, Rangliste), Stammkunden mit Reputation, Disponent mit Regeln (Mindestmarge, max. Leerflug, Aufschlag), weitere Ereignisse.
+- **B2:** Disponent mit Regeln (Mindestmarge, max. Leerflug, Aufschlag, Ad-hoc, Stammkunden zuerst); Grundsatz aus Flaggschiff: Automatisierung nur mit angestelltem Personal, jede Effizienz-Regel hat auch einen Nachteil. Dazu Kundenbeschwerden, Konjunktur, Fachmagazin-Bewertungen.
+- **Später:** PWA fürs iPhone (App-Icon nötig), drei Speicherplätze, Schwierigkeitsgrade, optionales Tutorial, Code in `js/` und `css/` aufteilen, Sonderpiloten Emil und Julia bei den Crews.
 - **Phase 2:** Crews (Musterberechtigungen, Dienstpläne, Einstellen), Wartung (Checks mit Standzeiten), AOC/CAMO.
 - **Phase 3/4:** Feinschliff, Meilensteine, Balancing.

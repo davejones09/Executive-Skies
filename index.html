@@ -91,6 +91,9 @@ td.r,th.r{text-align:right}
 .mapw .leg{position:absolute;right:14px;bottom:12px;background:rgba(12,21,40,.85);border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:12px;display:flex;gap:12px;flex-wrap:wrap;z-index:2}
 .mapw .info{position:absolute;left:max(2.4vw,16px);bottom:12px;max-width:min(420px,calc(100% - 32px));background:rgba(12,21,40,.92);border:1px solid var(--gold2);border-radius:12px;padding:10px 14px;font-size:14px;z-index:2}
 .jet{cursor:pointer}
+.rb{height:8px;background:var(--p2);border-radius:5px;overflow:hidden}.rb>div{height:100%;border-radius:5px}
+.nl{display:flex;flex-direction:column}.ni{padding:10px 0;border-bottom:1px solid var(--line)}.ni p{margin:3px 0 0;font-size:14px;color:#d9d2c3}.ni b{display:block;margin-top:4px}
+.dg{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px;align-items:start}@media(max-width:1000px){.dg{grid-template-columns:minmax(0,1fr)}}
 .fs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:10px;margin-bottom:4px}
 .ft{background:var(--p1);border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer}
 .ft:hover{border-color:var(--gold2)}.ft.on{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}
@@ -176,7 +179,7 @@ td.r,th.r{text-align:right}
 <div id="start">
   <div class="f">
     <h1>Executive Skies</h1>
-    <p class="gold" style="font-size:15px;letter-spacing:.02em">Private Jet Operations</p>
+    <p class="gold" style="font-size:15px">Private Jet Operations · Version <span id="ver"></span></p>
     <p>Gründe deinen eigenen Charter-Betreiber. Starte mit einem gebrauchten Phenom 100 und baue die Flotte bis zur Lineage 1000 und darüber hinaus aus.</p>
     <div id="resume"></div>
     <label>Firmenname<input id="sName" maxlength="40" value="Hanisch Executive Jets"></label>
@@ -328,23 +331,23 @@ const depRate=c=>c<=3?.94:c===6?.91:.92;
 function valueOf(fid,vi,year,hours,cond,now){const f=FX[fid],v=f.vars[vi];const age=Math.max(0,yr(now)-year+(D(now).getUTCMonth()/12));const exp=age*380+300;const ha=Math.min(1.08,Math.max(.85,1-(hours-exp)/(exp+500)*.12));const ca=[.86,.93,1,1.04,1.08][cond-1];return Math.max(v.usd*.1,v.usd*Math.pow(depRate(f.cls),age)*ha*ca)*USD}
 const jetVal=j=>valueOf(j.f,j.v,j.year,j.hours,j.cond,S.t);
 function regFor(f){const p=f.mtow>20?'D-A':f.mtow>14?'D-B':f.mtow>5.7?'D-C':'D-I';let r;do{r=p+String.fromCharCode(65+ri(0,25),65+ri(0,25),65+ri(0,25))}while(S.jets.some(j=>j.reg===r));return r}
-const NEWCUR=()=>({free:0,rev:0,fuel:0,maint:0,fees:0,crewx:0,cat:0,crew:0,hangar:0,ins:0,hub:0,lease:0,int:0,dep:0,sale:0,sub:0,storno:0,extra:0,flights:0,bh:0});
-const PL=[['rev','Charterumsatz',1],['sale','Verkaufsergebnis',1],['fuel','Treibstoff',-1],['maint','Wartung und Reparaturen',-1],['fees','Gebühren (Landung, Handling, Flugsicherung)',-1],['crewx','Crew-Spesen',-1],['cat','Catering',-1],['extra','Sonderwünsche',-1],['sub','Subcharter',-1],['storno','Stornokosten',-1],['crew','Crew-Gehälter',-1],['free','Freelance-Crew (über 16 Einsatztage)',-1],['hangar','Hangar',-1],['ins','Versicherung',-1],['hub','Hubs',-1],['lease','Leasing',-1],['int','Zinsen',-1],['dep','Abschreibung',-1]];
+const NEWCUR=()=>({ovh:0,won:0,pok:0,plate:0,free:0,rev:0,fuel:0,maint:0,fees:0,crewx:0,cat:0,crew:0,hangar:0,ins:0,hub:0,lease:0,int:0,dep:0,sale:0,sub:0,storno:0,extra:0,flights:0,bh:0});
+const PL=[['rev','Charterumsatz',1],['sale','Verkaufsergebnis',1],['fuel','Treibstoff',-1],['maint','Wartung und Reparaturen',-1],['fees','Gebühren (Landung, Handling, Flugsicherung)',-1],['crewx','Crew-Spesen',-1],['cat','Catering',-1],['extra','Sonderwünsche',-1],['sub','Subcharter',-1],['storno','Stornokosten',-1],['crew','Crew-Gehälter',-1],['free','Freelance-Crew (über 15 Einsatztage)',-1],['ovh','Betriebsgemeinkosten (Ops, CAMO, Verwaltung, Training)',-1],['hangar','Hangar',-1],['ins','Versicherung',-1],['hub','Hubs',-1],['lease','Leasing',-1],['int','Zinsen',-1],['dep','Abschreibung',-1]];
 const result=c=>PL.reduce((s,[k,,sg])=>s+sg*(c[k]||0),0);
 const fixedMonthly=j=>{const f=FX[j.f];return C_CREW[f.cls]+C_HANGAR[f.cls]*APX[j.home].fee+(j.own==='kauf'?jetVal(j)*.0075/12+600*(f.cls+1):j.rate)};
 
 function newGame(name,home){
-  S={v:4,qh:[],mk:40,ap:false,name,t:0,cash:0,loan:0,hubs:[home],home,jets:[],orders:[],reqs:[],quotes:[],notes:[],book:{},market:[],log:[],hist:[],pl:[],cur:NEWCUR(),nid:1,neg:0,over:false,month:0,fuelIdx:1,strike:null};
+  S={v:5,news:[],pq:[],rep:50,qh:[],mk:40,ap:false,name,t:0,cash:0,loan:0,hubs:[home],home,jets:[],orders:[],reqs:[],quotes:[],notes:[],book:{},market:[],log:[],hist:[],pl:[],cur:NEWCUR(),nid:1,neg:0,over:false,month:0,fuelIdx:1,strike:null};
   const j={id:S.nid++,f:'phenom-100',v:0,year:2010,hours:3600,cond:3,own:'kauf',home,loc:home,legs:[],ready:0};
   j.reg=regFor(FX[j.f]);j.bv=jetVal(j);S.jets.push(j);
-  S.cash=Math.round(3e6-j.bv);
+  S.cash=Math.round(3e6-j.bv);initRivals();initCust();news('markt','Neuer Betreiber am Markt',name+' startet in '+APX[home].city+' mit einem Phenom 100. Die Konkurrenz: '+RIVALS.map(r=>r.name).join(', ')+'.');
   for(let i=0;i<22;i++)S.market.push(genListing());
   for(let i=0;i<14;i++){const r=genReq(i<4);if(r)S.reqs.push(r)}
   S.hist.push([0,S.cash]);
   log('Unternehmen gegründet. Heimatbasis '+apL(home)+', erster Jet '+j.reg+' (Phenom 100).');
 }
 function migrate(o){S=o;o.qh=o.qh||[];(o.jets||[]).forEach(j=>{j.legs=(j.legs||[]).filter(l=>!l.opt);j.legs.forEach(l=>{if(l.k!=='ferry'&&!l.jid)l.jid=l.rid?'R'+l.rid:'X'+Math.random().toString(36).slice(2)})});o.quotes=(o.quotes||[]).map(q=>({...q,legs:q.legs||[]}));o.mk=o.mk??40;o.notes=o.notes||[];o.book=o.book||{};o.fuelIdx=o.fuelIdx||1;o.strike=o.strike||null;o.cur={...NEWCUR(),...o.cur};
-  o.reqs=(o.reqs||[]).map(r=>r.mkt?r:{...r,mkt:r.budget,bud:r.budget*rf(.95,1.15),comp:Math.random()<.8?r.budget*rf(.86,1.08):null,adhoc:false,exp:Math.max(r.exp,o.t+6)});o.reqs.forEach(r=>{if(r.sb===undefined){r.sb=!!r.rt;r.sbFee=r.rt?r.stay*SBDAY[r.cls||0]:0;r.kind='w'}});o.fuelIdx=o.fuelIdx||1;(o.jets||[]).forEach(j=>{const rb=rebuild(j);if(rb.ok)j.legs=rb.legs});o.v=4;return o}
+  o.reqs=(o.reqs||[]).map(r=>r.mkt?r:{...r,mkt:r.budget,bud:r.budget*rf(.95,1.15),comp:Math.random()<.8?r.budget*rf(.86,1.08):null,adhoc:false,exp:Math.max(r.exp,o.t+6)});o.reqs.forEach(r=>{if(r.sb===undefined){r.sb=!!r.rt;r.sbFee=r.rt?r.stay*SBDAY[r.cls||0]:0;r.kind='w'}});o.fuelIdx=o.fuelIdx||1;(o.jets||[]).forEach(j=>{const rb=rebuild(j);if(rb.ok)j.legs=rb.legs});if(!o.rivals){initRivals();initCust();o.news=[];o.pq=[];o.rep=50;news('markt','Neue Konkurrenz im Markt','Ab sofort konkurrieren '+RIVALS.map(r=>r.name).join(', ')+' um dieselben Kunden. Dazu kommen 20 Stammkunden.')}o.v=5;return o}
 function log(m){S.log.unshift([S.t,m]);if(S.log.length>80)S.log.length=80}
 
 /* ================= KOSTEN & PLANUNG ================= */
@@ -416,20 +419,20 @@ function genListing(){
   return {id:'L'+Math.random().toString(36).slice(2,8),f:fam.id,v:vi,year,hours,cond,loc:ap,price:Math.round(val*rf(.93,1.08)/1000)*1000,exp:(S?S.t:0)+24*ri(12,60)};
 }
 const CLIENTS={Privatkunde:[.92,1.15,1,40],Unternehmen:[.98,1.2,1.04,35],Broker:[.85,1.02,.97,15],VIP:[1.1,1.45,1.15,10]};
-function genReq(early){
-  const t=S.t;let from=null,dep=null,maxPax=19,gap=false;
-  if(!early&&S.jets.length&&Math.random()<.18){const ws=S.jets.flatMap(j=>idleWins(j).map(w=>({...w,pax:spec(j).pax})));if(ws.length){const w=pick(ws);const a=Math.max(t+3,w.a+1),b=Math.min(w.b-3,a+48);if(b>a+1){from=w.loc;maxPax=w.pax;dep=Math.round(a+rf(0,b-a));gap=true}}}
+function genReq(early,ov){
+  ov=ov||{};const t=S.t;let from=ov.from||null,dep=null,maxPax=19,gap=false;
+  if(!from&&!early&&S.jets.length&&Math.random()<.18){const ws=S.jets.flatMap(j=>idleWins(j).map(w=>({...w,pax:spec(j).pax})));if(ws.length){const w=pick(ws);const a=Math.max(t+3,w.a+1),b=Math.min(w.b-3,a+48);if(b>a+1){from=w.loc;maxPax=w.pax;dep=Math.round(a+rf(0,b-a));gap=true}}}
   if(!from){if(Math.random()<.68){const hb=pick(S.hubs);const c=AP.filter(a=>dist(hb,a.icao)<1300);from=wpick(c,a=>(a.icao===hb?a.dem*2:a.dem)*dmul(a.icao,t+48)).icao}
     else from=wpick(AP.filter(a=>a.reg==='eu'),a=>a.dem*dmul(a.icao,t+48)).icao}
-  let to;
-  if(Math.random()<.07)to=wpick(AP.filter(a=>a.reg==='lh'&&a.icao!==from),a=>a.dem*dmul(a.icao,t+48)).icao;
+  let to=ov.to;
+  if(to);else if(Math.random()<.07)to=wpick(AP.filter(a=>a.reg==='lh'&&a.icao!==from),a=>a.dem*dmul(a.icao,t+48)).icao;
   else to=wpick(AP.filter(a=>a.reg==='eu'&&a.icao!==from),a=>{const d=dist(from,a.icao);return d<180?0:a.dem*dmul(a.icao,t+48)*Math.exp(-d/1400)}).icao;
   const d=dist(from,to);
-  let pax=wpick([1,2,3,4,5,6,7,8,9,10,12,14,16,18],p=>({1:14,2:20,3:15,4:15,5:8,6:8,7:5,8:5,9:2,10:2,12:2,14:1.5,16:.8,18:.5})[p]);pax=Math.min(pax,maxPax);
+  let pax=wpick([1,2,3,4,5,6,7,8,9,10,12,14,16,18],p=>({1:14,2:20,3:15,4:15,5:8,6:8,7:5,8:5,9:2,10:2,12:2,14:1.5,16:.8,18:.5})[p]);pax=Math.min(ov.pax||pax,maxPax);
   let c=-1;for(let i=0;i<7;i++)if(C_PAX[i]>=pax&&C_RNG[i]*.92>=d){c=i;break}
   if(c<0)return null;
-  const cn=wpick(Object.keys(CLIENTS),k=>CLIENTS[k][3]),cl=CLIENTS[cn];
-  const minCls=cn==='VIP'&&!gap?Math.min(6,Math.max(c,ri(3,5))):0;const bc=Math.max(c,minCls);
+  const cn=ov.cn||wpick(Object.keys(CLIENTS),k=>CLIENTS[k][3]),cl=CLIENTS[cn];
+  const minCls=ov.minCls!=null?Math.max(c,ov.minCls):cn==='VIP'&&!gap?Math.min(6,Math.max(c,ri(3,5))):0;const bc=Math.max(c,minCls);
   let kind;
   if(dep===null){const u=Math.random();kind=early?(u<.5?'s':'w'):u<.2?'a':u<.55?'s':u<.85?'w':'l';
     if(kind==='a')dep=Math.ceil(t+rf(2,12));else{dep=Math.round(t+(kind==='s'?rf(12,48):kind==='w'?rf(48,96):rf(120,240)));const h=D(dep).getUTCHours();if(h<6)dep+=6-h+ri(0,3);else if(h>21)dep+=30-h+ri(0,3)}}
@@ -440,8 +443,78 @@ function genReq(early){
   const mkt=Math.round((C_RATE[bc]*(rt?2*dh*(sb?1:1.4):dh*1.55)*(adhoc?1.18:1)*season+sbFee)/50)*50;
   const vt={a:rf(1,3),s:rf(4,12),w:rf(12,36),l:rf(24,48)}[kind];
   const exp=Math.min(dep-(adhoc?1.5:6),t+vt);
-  return {id:S.nid++,from,to,d,pax,rt,stay,sb,sbFee,client:cn,minCls,cls:bc,dep,mkt,bud:mkt*rf(cl[0],cl[1]),comp:Math.random()<(adhoc?.6:.88)?mkt*rf(.83,1.06):null,adhoc,kind,gap,exp,t0:t};
+  return {id:S.nid++,from,to,d,pax,rt,stay,sb,sbFee,client:cn,minCls,cls:bc,dep,mkt,bud:mkt*rf(cl[0],cl[1]),cust:ov.cust,adhoc,kind,gap,exp,t0:t};
 }
+
+/* ================= WETTBEWERB & KUNDEN ================= */
+const VERSION='0.5',FREE_DAY=1400;
+const overhead=()=>12000+6000*S.jets.length+2500*S.jets.reduce((a,j)=>a+C_CREWN[FX[j.f].cls],0);
+const RIVALS=[
+  {id:'alp',name:'Alpenglanz Aviation',base:'LSZH',price:1.05,qual:78,punct:.95,cls:[2,3,4],start:['praetor-500','challenger-350','falcon-2000'],txt:'Premium, teuer, sehr pünktlich'},
+  {id:'jw',name:'Jetwise',base:'EDDB',price:.88,qual:52,punct:.86,cls:[0,1],start:['phenom-100','citation-m2','phenom-300','citation-cj3'],txt:'Billiganbieter, unterbietet oft'},
+  {id:'riv',name:'Riviera Wings',base:'LFMN',price:1,summer:.9,qual:66,punct:.9,cls:[1,2,3],start:['pc-24','citation-latitude','praetor-600'],txt:'Saisonal, im Sommer aggressiv'},
+  {id:'ns',name:'Northstar Executive',base:'EGLF',price:1,qual:70,punct:.9,cls:[1,2,3,4,5,6],start:['phenom-300','citation-cj4','challenger-350','challenger-650','g450','global-6500','acj319'],txt:'Großflotte, alle Klassen, Langstrecke'}
+];
+const RVX=Object.fromEntries(RIVALS.map(r=>[r.id,r]));
+// Name, Typ, Heimat, Lieblingsziele, Wunschklasse, Pax von/bis, Pünktlichkeitsanspruch, Anfragen pro Monat
+const CUSTS=[
+['Vossberg Maschinenbau','Unternehmen','EDDS',['LIML','EGLF','LFPB','EPWA'],2,[2,5],1.3,6],['Albrecht Pharma','Unternehmen','EDDF',['EBBR','LSGG','EGGW','LIML'],2,[2,6],1.3,6],
+['Lindqvist Shipping','Unternehmen','EDDH',['EKCH','ESSA','ENGM','EHAM'],1,[2,5],1.2,5],['Bankhaus Steinmann','Unternehmen','LSZH',['EGLC','LFPB','EDDF','LOWW'],3,[2,6],1.5,5],
+['Moreau & Fils','Unternehmen','LFPB',['EGLF','LIML','LSGG','LEMD'],2,[2,5],1.1,4],['Castell Energie','Unternehmen','EDDL',['EBBR','EHAM','EGGW','EPWA'],2,[3,7],1.2,5],
+['Nordlicht Medien','Unternehmen','EDDH',['EDDB','EDDM','LOWW','LKPR'],1,[2,4],1,4],['Bellandi Moda','Unternehmen','LIML',['LFPB','EGLF','LIRA','LFMN'],2,[2,6],1.1,4],
+['Kessler Bau','Unternehmen','EDDM',['LOWW','LKPR','EDDB','LSZH'],0,[1,4],.9,4],['Van Dijk Logistics','Unternehmen','EHAM',['EDDF','EGGW','LEBL','EBBR'],1,[2,5],1.2,4],
+['Harrington Capital','Unternehmen','EGLF',['LSGG','LFPB','EDDF','LIML'],3,[2,8],1.4,5],['Ortega Hoteles','Unternehmen','LEPA',['LEMD','LEIB','EGGW','EDDF'],1,[2,6],1,3],
+['Familie Brenner','Privatkunde','EDFE',['LFMN','LEPA','LSZS','EDXW'],1,[3,6],.9,3],['Dr. Weißgerber','Privatkunde','LSGG',['LFMN','LFLB','LIEO','LGMK'],1,[1,4],1,2],
+['Familie Lazar','Privatkunde','LOWW',['LDDU','LGAV','LOWS','LIPZ'],1,[3,7],.9,2],['Konstantin Rehm','Privatkunde','EDDH',['EDXW','LEIB','LFMN','LSZS'],0,[1,3],.8,3],
+['Sir Edward Clarke','VIP','EGLF',['LFMN','LSZS','KTEB','LIEO'],4,[2,8],1.5,2],['Familie Al-Rashid','VIP','OMDW',['EGLF','LFPB','LSGG','LFMN'],5,[4,12],1.4,1.5],
+['Isabella Marín','VIP','LEMD',['LFMN','LEIB','EGLF','LFPB'],3,[2,6],1.3,2],['Nova (Popstar)','VIP','LEIB',['EGGW','LFPB','EDDB','LIML'],3,[6,12],1.1,2.5]];
+const curVar=f=>{const y=yr(S.t);let vi=0;FX[f].vars.forEach((v,i)=>{if(v.from<=y)vi=i});return vi};
+function rivalJet(f,loc){return {f,v:curVar(f),loc,busy:0}}
+function initRivals(){S.rivals=RIVALS.map(R=>({id:R.id,cash:4e6+R.start.length*1.5e6,fleet:R.start.map(f=>rivalJet(f,R.base)),rep:R.qual,punct:R.punct,m:{won:0,rev:0},last:{won:0,rev:0}}))}
+function initCust(){S.cust=CUSTS.map((c,i)=>({id:i,name:c[0],type:c[1],home:c[2],favs:c[3],pref:c[4],pax:c[5],pn:c[6],freq:c[7],rep:50,flights:0,rev:0,last:null,lost:null}))}
+function news(cat,title,text){S.news.unshift({t:S.t,cat,title,text:text||''});if(S.news.length>50)S.news.length=50;dirty=true}
+const pqSum=()=>{const a=S.pq.concat([{ok:S.cur.pok||0,late:S.cur.plate||0}]);let o=0,l=0;a.forEach(x=>{o+=x.ok;l+=x.late});return o+l?o/(o+l):.9};
+const rivalPunct=()=>S.rivals.reduce((a,r)=>a+r.punct,0)/S.rivals.length;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function custRep(c,dv,why){if(c==null)return;const C=S.cust[c];if(!C)return;C.rep=clamp(C.rep+dv,0,100);
+  if(C.rep<25&&!C.lost){const rv=pick(S.rivals);C.lost=rv.id;news('kunde',C.name+' wechselt zu '+RVX[rv.id].name,'Nach '+why+' bucht '+C.name+' vorerst bei '+RVX[rv.id].name+'.');log(C.name+' wandert zu '+RVX[rv.id].name+' ab.')}
+  else if(C.lost&&C.rep>=40){C.lost=null;news('kunde',C.name+' kommt zurück','Der Ruf stimmt wieder: '+C.name+' fragt wieder bei '+S.name+' an.')}}
+/* Gebote der Konkurrenz für eine Anfrage */
+function rivalBids(r,noPrice){
+  if(r.direct)return [];const out=[];const sm=inR(md(r.dep),601,915);
+  for(const rv of S.rivals){const R=RVX[rv.id];let best=null;
+    for(const jt of rv.fleet){const f=FX[jt.f],rng=f.vars[jt.v].rng;if(f.pax<r.pax||rng*.92<r.d||f.cls<r.minCls||f.cls>r.cls+2)continue;if(APX[r.from].rwy<f.rwy||APX[r.to].rwy<f.rwy)continue;
+      const d0=dist(jt.loc,r.from);if(d0>1600)continue;if(jt.busy+d0/800+1.4>r.dep)continue;if(!best||d0<best.d0)best={jt,d0}}
+    if(!best)continue;if(noPrice){out.push({id:rv.id,name:R.name});continue}
+    const pf=(R.summer&&sm?R.summer:R.price)*rf(.95,1.06)*(1+Math.min(.15,best.d0/10000))*(FX[best.jt.f].cls>r.cls?1.06:1);
+    out.push({id:rv.id,name:R.name,price:Math.round(r.mkt*pf/50)*50,qual:rv.rep,jt:best.jt})}
+  if(!noPrice){const k=Math.random()<(r.adhoc?.45:.75)?(Math.random()<.4?2:1):0;for(let i=0;i<k;i++)out.push({id:'x',name:'ein anderer Anbieter',price:Math.round(r.mkt*rf(.85,1.07)/50)*50,qual:50})}
+  return out;
+}
+const score=(price,q)=>price*(1-(q-50)/600);
+function rivalWin(b,r){const rv=S.rivals.find(x=>x.id===b.id);if(!rv)return;rv.m.won++;rv.m.rev+=b.price;const jt=b.jt;if(!jt)return;
+  const h=r.d/800+.35;const arr=r.dep+h;if(r.rt){if(r.sb){jt.busy=r.dep+r.stay*24+h;jt.loc=r.from}else{jt.busy=arr;jt.loc=r.to}}else{jt.busy=arr;jt.loc=r.to}}
+/* Anfragen, auf die niemand von uns geboten hat, gehen an die Konkurrenz */
+function settleLost(r){const bids=rivalBids(r).filter(b=>b.price<=r.bud*1.05);if(!bids.length)return;bids.sort((a,b)=>score(a.price,a.qual)-score(b.price,b.qual));rivalWin(bids[0],r)}
+function rivalsMonth(){
+  for(const rv of S.rivals){const R=RVX[rv.id];
+    const cost=rv.fleet.reduce((a,j)=>{const f=FX[j.f];return a+C_CREW[f.cls]+C_HANGAR[f.cls]+f.vars[j.v].usd*USD*.006},0)+rv.m.rev*.58;
+    rv.cash+=rv.m.rev-cost;rv.last={...rv.m,res:rv.m.rev-cost};rv.m={won:0,rev:0};
+    rv.rep=clamp(R.qual+rf(-4,4),30,95);rv.punct=clamp(R.punct+rf(-.03,.03),.7,.99);
+    const util=rv.last.won/Math.max(1,rv.fleet.length);
+    if(rv.cash>3e6&&util>=5&&rv.fleet.length<14){const cand=FAM.filter(f=>R.cls.includes(f.cls)&&f.vars.some(v=>v.from<=yr(S.t)));const f=pick(cand);const jt=rivalJet(f.id,R.base);const price=f.vars[jt.v].usd*USD*.75;
+      if(rv.cash>price*.4){rv.cash-=price*.4;rv.fleet.push(jt);news('konkurrenz',R.name+' übernimmt eine '+f.vars[jt.v].n,'Die Flotte von '+R.name+' wächst auf '+rv.fleet.length+' Jets. Stationiert in '+APX[R.base].city+'.')}}
+    else if(rv.cash<-1.5e6&&rv.fleet.length>2){const jt=rv.fleet.pop();rv.cash+=FX[jt.f].vars[jt.v].usd*USD*.5;news('konkurrenz',R.name+' verkleinert die Flotte','Eine '+FX[jt.f].vars[jt.v].n+' wird verkauft. '+R.name+' fliegt jetzt mit '+rv.fleet.length+' Jets.')}}
+}
+function custMonth(){const pp=pqSum(),rp=rivalPunct();
+  for(const C of S.cust){if(C.flights===0)continue;if(C.pn>=1.2){if(pp<rp)custRep(C.id,-3,'unpünktlichen Flügen');else custRep(C.id,1,'')}}
+  const act=S.cust.filter(c=>c.flights>0);const avg=act.length?act.reduce((a,c)=>a+c.rep,0)/act.length:50;S.rep=Math.round(avg*.6+pp*100*.4);
+}
+function marketReport(){const me=S.cur.won||0,all=me+S.rivals.reduce((a,r)=>a+r.last.won,0);const L=[{n:S.name,w:me}].concat(S.rivals.map(r=>({n:RVX[r.id].name,w:r.last.won}))).sort((a,b)=>b.w-a.w);
+  const pos=L.findIndex(x=>x.n===S.name)+1;news('markt','Marktbericht '+MN[D(S.t-1).getUTCMonth()],L[0].n+' führt mit '+L[0].w+' Aufträgen. '+S.name+' liegt auf Platz '+pos+' von '+L.length+(all?' mit '+Math.round(me/all*100)+' % Marktanteil':'')+'.')}
+function custRequest(C){const toFav=Math.random()<.7;let from=C.home,to=pick(C.favs);if(!toFav){from=pick(C.favs);to=C.home}if(from===to)return null;
+  const r=genReq(false,{from,to,pax:ri(C.pax[0],C.pax[1]),cn:C.type,minCls:C.type==='VIP'?C.pref:0,cust:C.id});if(!r)return null;
+  r.bud*=1+(C.rep-50)/500;if(C.rep>=80&&Math.random()<.4)r.direct=1;return r}
 
 /* ================= ENGINE ================= */
 function book(c){for(const k in c){S.cur[k]=(S.cur[k]||0)+c[k];S.cash-=c[k]}}
@@ -450,15 +523,21 @@ function finishLeg(j,l){
   book(l.c);j.loc=l.to;
   const fl=l.k==='charter'||l.k==='ferry';
   if(fl){j.hours+=l.h;S.cur.bh+=l.h;j.dd=j.dd||[];const d0=Math.floor((l.dep-1)/24),d1=Math.floor(l.arr/24);for(let d=d0;d<=d1;d++)if(!j.dd.includes(d))j.dd.push(d)}
-  if(l.k==='charter'){S.cur.flights++;if(l.rev){S.cur.rev+=l.rev;delete S.book[l.rid]}}
+  if(l.k==='charter'){S.cur.flights++;const b=S.book[l.rid];const late=l.arr0!=null&&l.arr-l.arr0>1;if(late){S.cur.plate=(S.cur.plate||0)+1;if(b)b.late=1}else S.cur.pok=(S.cur.pok||0)+1;
+    if(l.rev){S.cur.rev+=l.rev;if(b&&b.r.cust!=null){const C=S.cust[b.r.cust];C.flights++;C.rev+=b.price;C.last=S.t;custRep(C.id,b.late?-6*C.pn:3+(C.pn>1.2?1:0),'Verspätungen')}delete S.book[l.rid]}}
   if(fl){const nx=j.legs[0];if(!(nx&&nx.jid&&nx.jid===l.jid)){const age=yr(S.t)-j.year;const p=.011*(1+(3-j.cond)*.25)*(1+Math.max(0,age-10)*.03);if(Math.random()<p)aog(j)}}
 }
 function aog(j){
   const f=FX[j.f],days=ri(1,4),cost=Math.round(rf(6e3,25e3)*(1+f.cls*.6));
   S.cur.maint+=cost;S.cash-=cost;j.ready=S.t+days*24;j.aog=1;
   log(j.reg+': technischer Ausfall in '+APX[j.loc].city+', '+days+' Tag'+(days>1?'e':'')+' am Boden, Reparatur '+eur(cost)+'.');toast(j.reg+' fällt aus (AOG)');
-  replan(j);
+  const n0=S.notes.length;replan(j);const hit=S.notes.slice(0,S.notes.length-n0).filter(n=>n.type==='aog');
+  incident(j,days,cost,hit);
 }
+function incident(j,days,cost,hit){if(typeof document==='undefined'||!$('#modal'))return;
+  modal('<div class="in"><div class="row"><h2>Technischer Ausfall: '+j.reg+'</h2><span class="sp tag r">AOG</span></div><p>'+esc(VAR(j).n)+' steht in <b>'+esc(apL(j.loc))+'</b>. Die Techniker rechnen mit <b>'+days+' Tag'+(days>1?'en':'')+'</b> Reparatur, bereit ab '+fDT(j.ready)+'. Kosten: <b>'+eur(cost)+'</b>.</p>'+
+  (hit.length?'<h3 style="margin-top:12px">Betroffene Aufträge</h3><div class="scroll"><table>'+hit.map(n=>{const b=S.book[n.d.rid];return '<tr><td><b>'+b.r.from+' → '+b.r.to+(b.r.rt?' → '+b.r.from:'')+'</b><br><span class="mut">'+esc(b.r.cust!=null?S.cust[b.r.cust].name:b.r.client)+' · betroffen ab '+fDT(n.due+1)+'</span></td><td class="r num">'+eur(b.price)+'</td><td class="r num">Subcharter '+eur(n.d.sub)+'</td></tr>'}).join('')+'</table></div><p class="mut" style="font-size:13px">Entscheide in der Meldung, ob ein Partner übernimmt oder storniert wird. Bei Stammkunden kostet ein Storno deutlich mehr Ruf als ein Subcharter.</p>':'<p class="good">Alle geplanten Aufträge konnten umgeplant werden.</p>')+
+  '<div class="row" style="margin-top:12px"><button class="pri" data-a="incdispo">Zur Dispo</button><button data-a="close">Schließen</button></div></div>');if(spd)speed(0)}
 function replan(j){
   for(let n=0;n<60;n++){const rb=rebuild(j);if(rb.ok){j.legs=rb.legs;return}
     const g=rb.fail,rid=g[0].rid;j.legs=j.legs.filter(l=>!g.includes(l)&&!(rid&&l.rid===rid));
@@ -496,23 +575,27 @@ function curMonth(t){const d=D(t);return d.getUTCFullYear()*12+d.getUTCMonth()}
 function closeMonth(){
   const c=S.cur;
   for(const j of S.jets){const f=FX[j.f];const hf=APX[j.home].fee;
-    c.crew+=C_CREW[f.cls];c.hangar+=C_HANGAR[f.cls]*hf;const xd=Math.max(0,(j.dd||[]).length-16);if(xd){c.free=(c.free||0)+xd*C_CREWN[f.cls]*950;log(j.reg+': '+(j.dd.length)+' Einsatztage, '+xd+' Tage mit Freelance-Crew ('+eur(xd*C_CREWN[f.cls]*950)+').')}j.dd=[];
+    c.crew+=C_CREW[f.cls];c.hangar+=C_HANGAR[f.cls]*hf;const xd=Math.max(0,(j.dd||[]).length-15);if(xd){c.free=(c.free||0)+xd*C_CREWN[f.cls]*FREE_DAY;log(j.reg+': '+(j.dd.length)+' Einsatztage, '+xd+' Tage mit Freelance-Crew ('+eur(xd*C_CREWN[f.cls]*FREE_DAY)+').')}j.dd=[];
     if(j.own==='kauf'){const v=jetVal(j);c.ins+=v*.0075/12+600*(f.cls+1);c.dep+=Math.max(0,j.bv-v);j.bv=v}else{c.lease+=j.rate}}
   c.hub+=S.hubs.reduce((a,h)=>a+9000*APX[h].fee,0);
+  c.ovh=overhead();
   c.int+=S.loan*.065/12+(S.cash<0?-S.cash*.119/12:0);
-  for(const k of ['crew','free','hangar','ins','hub','lease','int'])S.cash-=c[k]||0;
+  for(const k of ['crew','free','ovh','hangar','ins','hub','lease','int'])S.cash-=c[k]||0;
   const d=D(S.t-1);S.pl.push({m:MN[d.getUTCMonth()]+' '+String(d.getUTCFullYear()).slice(2),...c});if(S.pl.length>36)S.pl.shift();
   const r=result(c);log('Monatsabschluss '+MN[d.getUTCMonth()]+': Ergebnis '+eur(r)+' bei '+c.flights+' Charterflügen.');toast('Monatsabschluss: '+eur(r));
+  rivalsMonth();custMonth();marketReport();
+  S.pq.push({ok:c.pok||0,late:c.plate||0});if(S.pq.length>3)S.pq.shift();
   S.cur=NEWCUR();
   const old=S.fuelIdx;S.fuelIdx=Math.min(1.4,Math.max(.75,S.fuelIdx*rf(.93,1.08)));const ch=(S.fuelIdx/old-1)*100;
-  if(Math.abs(ch)>2)log('Kerosinpreis '+(ch>0?'steigt':'fällt')+' um '+Math.abs(ch).toFixed(1).replace('.',',')+' % auf '+(FUEL*S.fuelIdx).toFixed(2).replace('.',',')+' €/kg.');
+  if(Math.abs(ch)>2){const tx='Kerosinpreis '+(ch>0?'steigt':'fällt')+' um '+Math.abs(ch).toFixed(1).replace('.',',')+' % auf '+(FUEL*S.fuelIdx).toFixed(2).replace('.',',')+' €/kg.';log(tx);news('markt',tx,ch>0?'Die Betreiber kalkulieren neu, Margen werden enger.':'Gute Nachricht für alle Betreiber: Flugstunden werden billiger.')}
 }
-const reqTarget=()=>Math.min(60,8+4*S.hubs.length+1.5*S.jets.length);
+const reqTarget=()=>Math.min(55,7+3.5*S.hubs.length+1.6*S.jets.length);
 function hourTick(){
   const h=D(S.t).getUTCHours(),w=h>=7&&h<=21?1.5:.35;const lam=reqTarget()*w/25.65;let n=Math.floor(lam)+(Math.random()<lam%1?1:0);
   const open=S.reqs.filter(r=>!r.q).length;if(open>reqTarget()*1.3)n=0;
   while(n-->0){const r=genReq();if(r){S.reqs.push(r);if(r.adhoc&&S.jets.some(j=>plan(j,r).ok))toast('Ad-hoc-Anfrage '+r.from+' → '+r.to+', Markt ca. '+eur(r.mkt))}}
-  S.reqs=S.reqs.filter(r=>r.q||r.exp>S.t);
+  for(const C of S.cust){if(Math.random()<C.freq/720*(C.lost?.25:1)*(.6+C.rep/100)){const r=custRequest(C);if(r){S.reqs.push(r);if(r.direct)toast('Direktanfrage von '+C.name)}}}
+  S.reqs=S.reqs.filter(r=>{if(r.q||r.exp>S.t)return true;settleLost(r);return false});
 }
 function dayTick(){
   if(curMonth(S.t)!==S.month){closeMonth();S.month=curMonth(S.t)}
@@ -520,7 +603,10 @@ function dayTick(){
   S.hist.push([S.t,S.cash]);if(S.hist.length>800)S.hist.shift();
   if(S.strike&&S.t>=S.strike.b)S.strike=null;
   if(!S.strike&&Math.random()<1/45){const a=S.t+24*ri(1,3),b=a+24*ri(1,2);S.strike={a,b};addNote({type:'info',title:'Fluglotsenstreik in Frankreich angekündigt',text:'Vom '+fD(a)+' bis '+fD(b-1)+' ist mit erheblichen Verspätungen auf Flügen von und nach Frankreich zu rechnen.',due:b})}
-  for(const e of activeEvents(S.t))if(md(S.t)===e[1]*100+e[2])log(e[0]+' beginnt – hohe Nachfrage in '+e[5].map(i=>APX[i].city).join(', ')+'.');
+  for(const e of activeEvents(S.t))if(md(S.t)===e[1]*100+e[2]){const tx=e[0]+' beginnt – hohe Nachfrage in '+e[5].map(i=>APX[i].city).join(', ')+'.';log(tx);news('event',e[0]+' beginnt','Hohe Nachfrage in '+e[5].map(i=>APX[i].city).join(', ')+'. Wer jetzt Jets in der Nähe hat, kann gute Preise verlangen.')}
+  for(const rv of S.rivals)for(const jt of rv.fleet)if(jt.busy<S.t-48&&jt.loc!==RVX[rv.id].base){jt.loc=RVX[rv.id].base}
+  {const d=D(S.t),left=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,1))-d,fx=S.jets.reduce((a,j)=>a+fixedMonthly(j),0)+S.hubs.reduce((a,h)=>a+9000*APX[h].fee,0)+overhead();
+    if(S.cash>0&&left<=5*864e5&&S.cash<fx&&S.warnM!==curMonth(S.t)){S.warnM=curMonth(S.t);addNote({type:'info',title:'Kasse wird knapp',text:'Zum Monatsende werden etwa '+eur(fx)+' Fixkosten fällig, auf dem Konto sind nur '+eur(S.cash)+'. Nimm Kredit auf (Finanzen) oder sichere dir schnell Aufträge.',due:S.t+120});if(spd){speed(0);toast('Pause: Kasse wird knapp')}}}
   if(S.cash<0){S.neg++;if(S.neg===1)log('Kontostand negativ – Dispozinsen 11,9 % p. a.');if(S.neg>=60){S.over=true;speed(0);showOver()}}else S.neg=0;
   const day=Math.floor(S.t/24);if(day%7===0)save(true);dirty=true;
 }
@@ -543,30 +629,33 @@ function sendQuote(r,j,price){
 }
 function answer(q){
   S.quotes=S.quotes.filter(x=>x!==q);const r=S.reqs.find(x=>x.id===q.rid),j=S.jets.find(x=>x.id===q.jid);if(!r||!j){qlog(q,'zurück','Jet nicht mehr vorhanden');return}
-  const tol=CLIENTS[r.client][2];let why='';
-  if(q.price>r.bud)why=q.price>r.bud*1.25?'viel zu teuer':'zu teuer';
-  else if(r.comp&&q.price>r.comp*tol)why='Mitbewerber war günstiger (ca. '+eur(Math.round(r.comp/50)*50)+')';
+  const tol=CLIENTS[r.client][2];let why='',winner=null;
+  const myQ=r.cust!=null?S.cust[r.cust].rep:S.rep,bids=rivalBids(r),mine=score(q.price,myQ)/tol;
+  for(const b of bids)if(b.price<=r.bud*1.05&&score(b.price,b.qual)<mine&&(!winner||score(b.price,b.qual)<score(winner.price,winner.qual)))winner=b;
+  if(q.price>r.bud*(1+Math.max(0,(myQ-50)/500)))why=q.price>r.bud*1.25?'viel zu teuer':'zu teuer';
+  else if(winner)why=(winner.id==='x'?'Ein anderer Anbieter':winner.name)+' war günstiger (ca. '+eur(winner.price)+')';
   else if(Math.random()<.04)why='Reise abgesagt';
+  if(why&&why!=='Reise abgesagt'){if(winner)rivalWin(winner,r);else settleLost(r)}
   S.reqs=S.reqs.filter(x=>x!==r);
   if(why){qlog(q,'absage',why);log('Absage '+r.from+' → '+r.to+': '+why+'.');toast('Absage: '+why);dirty=true;return}
   const p=plan(j,r);
   if(!p.ok){qlog(q,'zurück',j.reg+' nicht mehr frei');log('Zusage '+r.from+' → '+r.to+' konnte nicht angenommen werden: '+j.reg+' ist nicht mehr frei ('+p.why+'). Angebot zurückgezogen.');toast('Angebot zurückgezogen: '+j.reg+' nicht mehr frei');dirty=true;return}
-  j.legs=p.legs;const lc=[...p.jobLegs].reverse().find(l=>l.k==='charter');lc.rev=q.price;
-  S.book[r.id]={r:{...r,q:null},price:q.price,jid:j.id};S.cash+=q.price;qlog(q,'zusage');
-  log('Zusage '+r.client+' '+r.from+' → '+r.to+' für '+eur(q.price)+' ('+j.reg+').');toast('Zusage: '+eur(q.price)+' · '+r.from+' → '+r.to);
+  j.legs=p.legs;const lc=[...p.jobLegs].reverse().find(l=>l.k==='charter');lc.rev=q.price;p.jobLegs.forEach(l=>{l.arr0=l.arr});
+  S.book[r.id]={r:{...r,q:null},price:q.price,jid:j.id};S.cash+=q.price;qlog(q,'zusage');S.cur.won=(S.cur.won||0)+1;
+  log('Zusage '+(r.cust!=null?S.cust[r.cust].name:r.client)+' '+r.from+' → '+r.to+' für '+eur(q.price)+' ('+j.reg+').');toast('Zusage: '+eur(q.price)+' · '+r.from+' → '+r.to);
   for(const o of S.quotes.slice()){if(o.jid!==j.id)continue;const orq=S.reqs.find(x=>x.id===o.rid);if(orq&&!plan(j,orq).ok){S.quotes=S.quotes.filter(x=>x!==o);orq.q=null;qlog(o,'zurück',j.reg+' inzwischen verplant');log('Angebot '+orq.from+' → '+orq.to+' zurückgezogen, '+j.reg+' ist jetzt verplant.')}}
   autoPause();
-  if((r.client==='VIP'||Math.random()<.15)&&r.dep-S.t>6&&Math.random()<.55)vipWish(r,j);
+  if((r.client==='VIP'||r.cust!=null&&Math.random()<.3||Math.random()<.12)&&r.dep-S.t>6&&Math.random()<.55)vipWish(r,j);
   dirty=true;
 }
 const WISH=[['Kaviar- und Champagner-Catering',1800,2500],['Hund an Bord – Spezialreinigung danach',900,600],['Limousinentransfer am Zielort',650,900],['Geburtstagstorte und Blumenschmuck',400,300],['Zusätzliche Flugbegleiterin',2200,1800],['Bestimmter Jahrgangs-Champagner',1200,1500]];
-function vipWish(r,j){const w=pick(WISH);addNote({type:'vip',title:'Sonderwunsch: '+w[0],text:r.client+' für '+r.from+' → '+r.to+' am '+fDT(r.dep)+'. Kosten '+eur(w[1])+', der Kunde zahlt '+eur(w[2])+' extra.',due:r.dep-2,def:1,opts:['Erfüllen','Höflich ablehnen'],d:{c:w[1],p:w[2]}})}
+function vipWish(r,j){const w=pick(WISH);addNote({type:'vip',title:'Sonderwunsch: '+w[0],text:(r.cust!=null?S.cust[r.cust].name:r.client)+' für '+r.from+' → '+r.to+' am '+fDT(r.dep)+'. Kosten '+eur(w[1])+', der Kunde zahlt '+eur(w[2])+' extra.',due:r.dep-2,def:1,opts:['Erfüllen','Höflich ablehnen'],d:{c:w[1],p:w[2],cust:r.cust}})}
 function addNote(n){n.id=S.nid++;n.t=S.t;S.notes.unshift(n);if(n.type!=='info'){toast(n.title);autoPause()}dirty=true}
 function autoPause(){if(S.ap&&spd){speed(0);toast('Auto-Pause')}}
 function resolve(n,o){
   S.notes=S.notes.filter(x=>x!==n);
-  if(n.type==='aog'){const b=S.book[n.d.rid];if(b){if(o===0){S.cash-=n.d.sub;S.cur.sub+=n.d.sub;S.cur.rev+=b.price;log('Subcharter für '+b.r.from+' → '+b.r.to+' organisiert ('+eur(n.d.sub)+').')}else{S.cash-=b.price*1.25;S.cur.storno+=b.price*.25;log('Auftrag '+b.r.from+' → '+b.r.to+' storniert, Erstattung '+eur(b.price*1.25)+'.')}delete S.book[n.d.rid];for(const j of S.jets)j.legs=j.legs.filter(l=>l.rid!==n.d.rid||l.dep<=S.t)}}
-  if(n.type==='vip'&&o===0){S.cash+=n.d.p-n.d.c;S.cur.extra+=n.d.c;S.cur.rev+=n.d.p;log('Sonderwunsch erfüllt.')}
+  if(n.type==='aog'){const b=S.book[n.d.rid];if(b){if(o===0){S.cash-=n.d.sub;S.cur.sub+=n.d.sub;S.cur.rev+=b.price;custRep(b.r.cust,-4,'einem Subcharter');log('Subcharter für '+b.r.from+' → '+b.r.to+' organisiert ('+eur(n.d.sub)+').')}else{S.cash-=b.price*1.25;S.cur.storno+=b.price*.25;custRep(b.r.cust,-15,'einem Storno');log('Auftrag '+b.r.from+' → '+b.r.to+' storniert, Erstattung '+eur(b.price*1.25)+'.')}delete S.book[n.d.rid];for(const j of S.jets)j.legs=j.legs.filter(l=>l.rid!==n.d.rid||l.dep<=S.t)}}
+  if(n.type==='vip'){if(o===0){S.cash+=n.d.p-n.d.c;S.cur.extra+=n.d.c;S.cur.rev+=n.d.p;custRep(n.d.cust,4,'');log('Sonderwunsch erfüllt.')}else custRep(n.d.cust,-3,'einem abgelehnten Wunsch')}
   dirty=true;
 }
 
@@ -624,6 +713,7 @@ const ACT={
   neu:()=>modal('<div class="in"><h2>Neues Spiel starten?</h2><p>Der aktuelle Stand geht verloren, wenn du ihn nicht vorher exportierst.</p><div class="row"><button class="pri" data-a="neuok">Neu starten</button><button data-a="close">Abbrechen</button></div></div>'),
   neuok:()=>{closeModal();speed(0);S=null;topName=null;showStart()},
   close:()=>closeModal(),
+  incdispo:()=>{closeModal();ui.tab='dispo';draw(1)},
   resume:()=>{if(!saved)return;S=migrate(saved);$('#start').style.display='none';speed(1);draw(1)}
 };
 function deliveryAt(f,v){const t0=S.t+C_LEAD[f.cls]*730;const min=Math.max(0,(Date.UTC(v.from,3,1)-BASE)/3.6e6);return Math.floor(Math.max(t0,min)/24)*24+12}
@@ -637,13 +727,14 @@ function calc(rid,jid){
   const rows=[...p.newF.map(l=>[l,1]),...p.jobLegs.map(l=>[l,0])].sort((a,b)=>a[0].dep-b[0].dep);
   const lt=l=>l.k==='wait'?'Standby in '+l.to:(l.k==='ferry'?'Leerflug ':'Charter ')+l.from+' → '+l.to+' <span class="mut">'+km(l.d)+'</span>';
   modal('<div class="in calc"><div class="row"><h2>Angebot kalkulieren</h2><span class="sp tag '+(r.adhoc?'r':'g')+'">'+(r.adhoc?'Ad-hoc':r.client)+'</span></div>'+
-  '<p style="margin:6px 0 10px"><b>'+r.from+' → '+r.to+(r.rt?' → '+r.from:'')+'</b> · '+esc(APX[r.from].city+' nach '+APX[r.to].city)+'<br>'+fDT(r.dep)+(r.rt?(r.sb?' · Standby '+r.stay+' Tag'+(r.stay>1?'e':'')+' vor Ort':' · Rückflug '+fDT(r.dep+r.stay*24)+' (Jet dazwischen frei)'):' · Einweg')+' · '+r.pax+' Pax · '+esc(r.client)+' · mit <b>'+j.reg+'</b> ('+esc(VAR(j).n)+')</p>'+
+  '<p style="margin:6px 0 10px"><b>'+r.from+' → '+r.to+(r.rt?' → '+r.from:'')+'</b> · '+esc(APX[r.from].city+' nach '+APX[r.to].city)+'<br>'+fDT(r.dep)+(r.rt?(r.sb?' · Standby '+r.stay+' Tag'+(r.stay>1?'e':'')+' vor Ort':' · Rückflug '+fDT(r.dep+r.stay*24)+' (Jet dazwischen frei)'):' · Einweg')+' · '+r.pax+' Pax · '+esc(r.cust!=null?S.cust[r.cust].name+' ('+r.client+')':r.client)+' · mit <b>'+j.reg+'</b> ('+esc(VAR(j).n)+')</p>'+
   '<div class="scroll"><table><tr><th>Abschnitt</th><th>Zeit</th><th class="r">Block</th><th class="r">Kosten</th></tr>'+rows.map(([l])=>'<tr><td>'+lt(l)+'</td><td class="num">'+fDT(l.dep)+'</td><td class="r num">'+(l.h?hm(l.h):'–')+'</td><td class="r num">'+eurF(sumC(l.c))+'</td></tr>').join('')+p.remF.map(l=>'<tr class="good"><td>Entfällt: Leerflug '+l.from+' → '+l.to+'</td><td class="num">'+fDT(l.dep)+'</td><td class="r num">'+hm(l.h)+'</td><td class="r num">−'+eurF(sumC(l.c))+'</td></tr>').join('')+'</table></div>'+
   '<div class="scroll"><table style="margin-top:8px"><tr><td>Treibstoff ('+(FUEL*S.fuelIdx).toFixed(2).replace('.',',')+' €/kg)</td><td class="r num">'+eurF(tot.fuel||0)+'</td></tr><tr><td>Wartungsrücklage</td><td class="r num">'+eurF(tot.maint||0)+'</td></tr><tr><td>Gebühren (Landung, Handling, Flugsicherung, Parken)</td><td class="r num">'+eurF(tot.fees||0)+'</td></tr><tr><td>Crew-Spesen</td><td class="r num">'+eurF(tot.crewx||0)+'</td></tr><tr><td>Catering</td><td class="r num">'+eurF(tot.cat||0)+'</td></tr><tr class="'+(p.fd<0?'good':'')+'"><td>'+(p.fd<0?'Spart Leerflüge':'Zusätzliche Leerflüge')+'</td><td class="r num">'+(p.fd<0?'−':'')+eurF(Math.abs(p.fd))+'</td></tr><tr><td><b>Variable Kosten</b></td><td class="r num"><b>'+eurF(p.cost)+'</b></td></tr><tr><td class="mut">Fixkostenanteil ('+hm(p.bh)+' von ca. 110 h/Monat)</td><td class="r num mut">'+eurF(p.fix)+'</td></tr><tr><td><b>Vollkosten</b></td><td class="r num"><b>'+eurF(full)+'</b></td></tr></table></div>'+
   (r.sb?'<p class="warn" style="font-size:13px;margin:8px 0 0">Standby: Jet und Crew bleiben vor Ort (Standby-Wert ca. '+eur(r.sbFee)+'). Fliegt der Kunde früher zurück, werden 50 % der Standby-Gebühr für die ungenutzten Tage erstattet.</p>':'')+
   '<div class="mbar" id="mb"></div>'+
   '<label class="mut" for="cR">Aufschlag auf Vollkosten: <b id="cRv" class="gold"></b></label><input type="range" id="cR" min="-30" max="250" step="1">'+
   '<div class="row" style="margin-top:6px"><label class="mut" for="cP">Angebotspreis in €</label><input type="number" id="cP" step="50" min="0" style="width:170px"><div class="sp" style="text-align:right"><div class="big num" id="cBig"></div><div id="cMar" class="num" style="font-size:14px"></div></div></div>'+
+  (()=>{const rb=rivalBids(r,1);return '<p style="font-size:13px;margin:6px 0">'+(r.direct?'<span class="good">Direktanfrage: Der Kunde fragt nur bei dir an.</span>':rb.length?'Konkurrenz mit freiem Jet in der Nähe: <b>'+rb.map(x=>esc(x.name)).join(', ')+'</b>':'<span class="good">Keiner der großen Betreiber hat gerade einen passenden Jet in der Nähe.</span>')+(r.cust!=null?' · '+esc(S.cust[r.cust].name)+', Ruf '+Math.round(S.cust[r.cust].rep):'')+'</p>'})()+
   '<p class="mut" style="font-size:13px">Vergleichbare Flüge kosten am Markt etwa <b>'+eur(M*.85)+' bis '+eur(M*1.15)+'</b>'+(r.adhoc?'. Ad-hoc-Kunden zahlen meist mehr, haben aber oft weniger Vergleichsangebote':'')+'. '+esc(r.client==='VIP'?'VIP-Kunden achten wenig auf den Preis.':r.client==='Broker'?'Broker drücken stark auf den Preis.':r.client==='Unternehmen'?'Unternehmen zahlen für Zuverlässigkeit etwas mehr.':'Privatkunden vergleichen Angebote.')+' Antwort in '+(r.adhoc?'unter 2 Std.':'1 bis 6 Std.')+'. '+j.reg+' bleibt frei für weitere Angebote; bei einer Zusage werden kollidierende Angebote zurückgezogen.</p>'+
   '<div class="row"><button class="pri" data-a="send" data-r="'+r.id+'" data-j="'+j.id+'">Angebot senden</button><button data-a="close">Abbrechen</button></div></div>');
   const R=$('#cR'),P=$('#cP');
@@ -694,20 +785,20 @@ function top(){
   const pnl=result(S.cur);$('#tD').textContent=fDT(S.t);const c=$('#tC');c.textContent=eur(S.cash);c.className='num'+(S.cash<0?' bad':'');const pe=$('#tP');pe.textContent=eur(pnl);pe.className='num '+(pnl<0?'bad':'good');
   document.querySelectorAll('.spd button').forEach(b=>b.classList.toggle('on',+b.dataset.s===spd));const ap=$('#tAP');if(ap)ap.checked=!!S.ap;
 }
-function navDraw(){const n=S.reqs.filter(r=>!r.q).length,nn=S.notes.filter(x=>x.type!=='info').length;$('#nav').innerHTML=[['dash','Übersicht',nn,'r'],['dispo','Dispo',n],['fleet','Flotte'],['market','Jetmarkt'],['hubs','Hubs'],['fin','Finanzen']].map(([t,l,b,c])=>'<button data-a="tab" data-t="'+t+'" class="'+(ui.tab===t?'on':'')+'">'+l+(b?'<span class="badge '+(c||'')+'">'+b+'</span>':'')+'</button>').join('')}
+function navDraw(){const n=S.reqs.filter(r=>!r.q).length,nn=S.notes.filter(x=>x.type!=='info').length;$('#nav').innerHTML=[['dash','Übersicht',nn,'r'],['dispo','Dispo',n],['fleet','Flotte'],['cust','Kunden'],['comp','Wettbewerb'],['market','Jetmarkt'],['hubs','Hubs'],['fin','Finanzen']].map(([t,l,b,c])=>'<button data-a="tab" data-t="'+t+'" class="'+(ui.tab===t?'on':'')+'">'+l+(b?'<span class="badge '+(c||'')+'">'+b+'</span>':'')+'</button>').join('')}
 function notesHTML(){if(!S.notes.length)return '';return '<div class="notes">'+S.notes.slice(0,6).map(n=>'<div class="note '+(n.red?'red':n.type==='info'?'info':'')+'"><div class="row"><b>'+esc(n.title)+'</b>'+(n.due&&n.type!=='info'?'<span class="sp mut num" style="font-size:13px">Frist '+fDT(n.due)+'</span>':'')+'</div><p>'+esc(n.text)+'</p><div class="row">'+(n.opts?n.opts.map((o,i)=>'<button class="'+(i===0?'pri':'')+'" data-a="note" data-n="'+n.id+'" data-o="'+i+'">'+esc(o)+'</button>').join(''):'<button data-a="dismiss" data-n="'+n.id+'">Verstanden</button>')+'</div></div>').join('')+'</div>'}
 const V={};
 V.dash=()=>{
   return '<div id="mapRoot">'+mapHTML()+'</div><div id="dashBody">'+dashBody()+'</div>'};
 function dashBody(){const c=S.cur,air=S.jets.filter(j=>{const l=j.legs[0];return l&&!l.opt&&l.dep<=S.t&&l.k!=='wait'}).length;
-  const fix=S.jets.reduce((a,j)=>a+fixedMonthly(j),0)+S.hubs.reduce((a,h)=>a+9000*APX[h].fee,0)+S.loan*.065/12;
+  const fix=S.jets.reduce((a,j)=>a+fixedMonthly(j),0)+S.hubs.reduce((a,h)=>a+9000*APX[h].fee,0)+S.loan*.065/12+overhead();
   const ev=activeEvents(S.t),sn=soonEvents(S.t);
   const strip='<div class="fs">'+S.jets.map(j=>{const [cl,t]=jetStatus(j),nx=j.legs.find(l=>l.dep>S.t&&l.k!=='wait');return '<div class="ft'+(ui.mapSel===j.id?' on':'')+'" data-a="mapsel" data-j="'+j.id+'" tabindex="0"><div class="row" style="gap:6px"><span class="dot" style="background:var(--'+(cl==='mut'?'ink':cl)+')"></span><b>'+j.reg+'</b><span class="mut" style="font-size:12px">'+esc(VAR(j).n)+'</span></div><div style="font-size:14px">'+esc(t)+'</div>'+(nx&&!(j.legs[0]&&j.legs[0].dep<=S.t)?'':nx?'<div class="mut" style="font-size:12px">danach '+(nx.k==='charter'?'Charter ':'Leerflug ')+nx.from+' → '+nx.to+' '+fDT(nx.dep)+'</div>':'')+'</div>'}).join('')+'</div>';
   return '<div class="wrap">'+strip+(S.cash<0?'<div class="warnbar">Kontostand seit '+S.neg+' Tagen im Minus. Nach 60 Tagen droht die Insolvenz. Nimm Kredit auf oder verkaufe einen Jet.</div>':'')+
-  '<div class="kpis"><div class="kpi"><small>Kontostand</small><b class="num">'+eur(S.cash)+'</b><span class="mut">Kredit '+eur(S.loan)+'</span></div><div class="kpi"><small>Umsatz '+MN[D(S.t).getUTCMonth()]+' (geflogen)</small><b class="num">'+eur(c.rev)+'</b><span class="mut">'+c.flights+' Charterflüge · '+nf.format(c.bh)+' Blockstd.</span></div><div class="kpi"><small>Fixkosten pro Monat</small><b class="num">'+eur(fix)+'</b><span class="mut">Gehälter, Hangar, Versicherung, Hubs</span></div><div class="kpi"><small>Flotte</small><b class="num">'+S.jets.length+' Jets</b><span class="mut">'+air+' in der Luft · Kerosin '+(FUEL*S.fuelIdx).toFixed(2).replace('.',',')+' €/kg</span></div></div>'+
+  '<div class="kpis"><div class="kpi"><small>Kontostand</small><b class="num">'+eur(S.cash)+'</b><span class="mut">Kredit '+eur(S.loan)+'</span></div><div class="kpi"><small>Umsatz '+MN[D(S.t).getUTCMonth()]+' (geflogen)</small><b class="num">'+eur(c.rev)+'</b><span class="mut">'+c.flights+' Charterflüge · '+nf.format(c.bh)+' Blockstd.</span></div><div class="kpi"><small>Fixkosten pro Monat</small><b class="num">'+eur(fix)+'</b><span class="mut">Gehälter, Gemeinkosten, Hangar, Versicherung, Hubs</span></div><div class="kpi"><small>Flotte</small><b class="num">'+S.jets.length+' Jets</b><span class="mut">'+air+' in der Luft · Kerosin '+(FUEL*S.fuelIdx).toFixed(2).replace('.',',')+' €/kg</span></div></div>'+
   (ev.length||sn.length||S.strike?'<div class="chips" style="margin-bottom:12px">'+ev.map(e=>'<span class="tag r">Jetzt: '+e[0]+' ('+e[5].join(', ')+')</span>').join('')+sn.map(e=>'<span class="tag g">Bald: '+e[0]+' ab ca. '+p2(e[2])+'.'+p2(e[1])+'.</span>').join('')+(S.strike?'<span class="tag a">Streik Frankreich '+fD(S.strike.a)+'–'+fD(S.strike.b-1)+'</span>':'')+'</div>':'')+
   notesHTML()+
-  '<div class="panel" style="margin-top:0"><h3>Logbuch</h3><div class="log" data-keep="log">'+S.log.map(([t,m])=>'<div><span class="mut num">'+fDT(t)+'</span> · '+esc(m)+'</div>').join('')+'</div></div></div>';
+  '<div class="dg"><div class="panel" style="margin-top:0"><h3>Branchen-Newsletter</h3>'+newsHTML(6)+'<button data-a="tab" data-t="comp" style="margin-top:10px">Alle Meldungen und Rangliste</button></div><div class="panel" style="margin-top:0"><h3>Logbuch</h3><div class="log" data-keep="log">'+S.log.map(([t,m])=>'<div><span class="mut num">'+fDT(t)+'</span> · '+esc(m)+'</div>').join('')+'</div></div></div></div>';
 }
 function boardHTML(PC){
   const px=ui.px=innerWidth<600?6:9,t0=Math.floor(S.t)-6,span=186,W=span*px,X=t=>(t-t0)*px,LW=innerWidth<600?96:136;
@@ -735,18 +826,36 @@ V.dispo=()=>{
   const fe=q=>q.q?-1:PC.get(q.id).filter(x=>x.p.ok).length;
   const L=S.reqs.slice().sort((a,b)=>((fe(b)>0)-(fe(a)>0))||(b.adhoc-a.adhoc)||a.dep-b.dep);const r=ui.sel&&S.reqs.find(x=>x.id===ui.sel);
   const card=q=>{const n=fe(q);let quick='';if(n>0){const b=PC.get(q.id).filter(x=>x.p.ok).sort((a,c)=>(a.p.cost+a.p.fix)-(c.p.cost+c.p.fix))[0];const pr=Math.round(Math.max(b.p.cost+b.p.fix,b.p.jc*.85)*(1+(S.mk??40)/100)/50)*50;quick='<div class="row" style="margin-top:6px;gap:6px"><button data-a="quick" data-r="'+q.id+'" style="min-height:34px;padding:4px 10px">Schnellangebot '+eur(pr)+'</button><span class="mut" style="font-size:12px">'+b.j.reg+' · '+((S.mk??40)>=0?'+':'')+(S.mk??40)+' %</span></div>'}
-    return '<div class="rq'+(ui.sel===q.id?' sel':'')+(q.q?' q':'')+'" draggable="'+(!q.q)+'" data-a="sel" data-r="'+q.id+'" data-drag="'+q.id+'" tabindex="0"><div class="rt">'+q.from+' → '+q.to+(q.rt?' → '+q.from:'')+'<span class="num">'+eur(q.mkt)+'</span></div><small>'+esc(APX[q.from].city+' – '+APX[q.to].city)+' · '+km(q.d)+'</small><small>'+fDT(q.dep)+(q.rt?' · zurück '+fDT(q.dep+q.stay*24):'')+' · '+q.pax+' Pax · '+esc(q.client)+(q.minCls?' · mind. '+CLS[q.minCls]:'')+'</small><div class="row" style="gap:6px;margin-top:4px">'+(q.adhoc?'<span class="tag r">Ad-hoc</span>':'')+(q.rt?'<span class="tag'+(q.sb?' a':'')+'">'+(q.sb?'Standby '+q.stay+' T.':'Rückflug separat')+'</span>':'')+(q.gap?'<span class="tag g">passt in Lücke</span>':'')+(q.q?'<span class="tag g">Angebot '+eur(q.q.price)+' · Antwort bis '+fT(q.q.at)+'</span>':'<span class="tag'+(n?' g':'')+'">'+(n?n+' Jet'+(n>1?'s':'')+' möglich':'kein Jet frei')+'</span><span class="mut" style="font-size:12px">läuft ab '+fT(q.exp)+'</span>')+'</div>'+quick+'</div>'};
+    return '<div class="rq'+(ui.sel===q.id?' sel':'')+(q.q?' q':'')+'" draggable="'+(!q.q)+'" data-a="sel" data-r="'+q.id+'" data-drag="'+q.id+'" tabindex="0"><div class="rt">'+q.from+' → '+q.to+(q.rt?' → '+q.from:'')+'<span class="num">'+eur(q.mkt)+'</span></div><small>'+esc(APX[q.from].city+' – '+APX[q.to].city)+' · '+km(q.d)+'</small><small>'+fDT(q.dep)+(q.rt?' · zurück '+fDT(q.dep+q.stay*24):'')+' · '+q.pax+' Pax · '+(q.cust!=null?'<b class="gold">'+esc(S.cust[q.cust].name)+'</b>':esc(q.client))+(q.minCls?' · mind. '+CLS[q.minCls]:'')+'</small><div class="row" style="gap:6px;margin-top:4px">'+(q.direct?'<span class="tag g" style="border-color:var(--good);color:var(--good)">Direktanfrage</span>':'')+(q.cust!=null?'<span class="tag">Stammkunde · Ruf '+Math.round(S.cust[q.cust].rep)+'</span>':'')+(q.adhoc?'<span class="tag r">Ad-hoc</span>':'')+(q.rt?'<span class="tag'+(q.sb?' a':'')+'">'+(q.sb?'Standby '+q.stay+' T.':'Rückflug separat')+'</span>':'')+(q.gap?'<span class="tag g">passt in Lücke</span>':'')+(q.q?'<span class="tag g">Angebot '+eur(q.q.price)+' · Antwort bis '+fT(q.q.at)+'</span>':'<span class="tag'+(n?' g':'')+'">'+(n?n+' Jet'+(n>1?'s':'')+' möglich':'kein Jet frei')+'</span><span class="mut" style="font-size:12px">läuft ab '+fT(q.exp)+'</span>')+'</div>'+quick+'</div>'};
   return '<div class="wrap">'+notesHTML()+'<div class="dsp"><div><div class="row" style="margin-bottom:8px"><h3>Anfragen</h3><span class="sp mut" style="font-size:13px">rechts: Marktwert ca.</span></div><div class="rl" data-keep="rl">'+L.map(card).join('')+(L.length?'':'<p class="mut">Gerade keine Anfragen.</p>')+'</div></div>'+
   '<div class="bcol"><div class="row" style="margin-bottom:8px"><h3>Umlaufplan</h3><span class="sp mut" style="font-size:13px">'+(r?'Vorschau für '+r.from+' → '+r.to+': Zeile antippen oder Anfrage hineinziehen, dann kalkulieren':'Anfrage wählen, um die Einplanung zu sehen')+'</span></div><div class="bwrap">'+boardHTML(PC)+'</div>'+
   '<div class="row mut" style="font-size:13px;margin-top:8px;gap:14px"><span><span class="dot" style="background:var(--good)"></span>Charter</span><span><span class="dot" style="background:var(--warn)"></span>Leerflug (automatisch)</span><span><span class="dot" style="border:1px solid var(--gold2)"></span>Standby</span><span><span class="dot" style="background:var(--gold2)"></span>Angebot offen</span><span><span class="dot" style="background:var(--bad)"></span>Ausfall</span><span>Rote Linie = jetzt (UTC)</span></div>'+
   '<div class="panel"><h3 style="margin-bottom:6px">Meine Angebote</h3><div data-keep="qh">'+quotesHTML()+'</div></div></div></div></div>';
 };
+const CAT={markt:'Markt',konkurrenz:'Konkurrenz',kunde:'Kunden',event:'Event',erfolg:'Erfolg'};
+function newsHTML(n){const L=S.news.slice(0,n||12);if(!L.length)return '<p class="mut">Noch keine Meldungen.</p>';return '<div class="nl">'+L.map(x=>'<div class="ni"><div class="row" style="gap:8px"><span class="tag'+(x.cat==='konkurrenz'?' a':x.cat==='kunde'?' g':x.cat==='event'?' r':'')+'">'+CAT[x.cat]+'</span><span class="mut num" style="font-size:12px">'+fD(x.t)+'</span></div><b>'+esc(x.title)+'</b>'+(x.text?'<p>'+esc(x.text)+'</p>':'')+'</div>').join('')+'</div>'}
+const repCol=v=>v>=70?'var(--good)':v>=40?'var(--gold)':'var(--bad)';
+const repBar=v=>'<div class="rb"><div style="width:'+v+'%;background:'+repCol(v)+'"></div></div>';
+V.comp=()=>{const me={name:S.name,base:S.home,fleet:S.jets.length,won:S.pl.length?S.pl[S.pl.length-1].won||0:0,now:S.cur.won||0,rev:S.pl.length?S.pl[S.pl.length-1].rev:0,rep:S.rep,punct:pqSum(),txt:'Dein Unternehmen',me:1};
+  const L=[me].concat(S.rivals.map(r=>({name:RVX[r.id].name,base:RVX[r.id].base,fleet:r.fleet.length,won:r.last.won,now:r.m.won,rev:r.last.rev,rep:Math.round(r.rep),punct:r.punct,txt:RVX[r.id].txt})));
+  const tot=L.reduce((a,x)=>a+x.won,0),totN=L.reduce((a,x)=>a+x.now,0);L.sort((a,b)=>(b.won+b.now)-(a.won+a.now));
+  return '<div class="wrap"><h2>Wettbewerb</h2><p class="mut">Die vier großen Betreiber bieten auf dieselben Anfragen wie du. Kunden entscheiden nach Preis, Ruf und Pünktlichkeit. Dazu kommen kleinere Anbieter ohne Namen.</p>'+
+  '<div class="panel"><h3>Rangliste</h3><div class="scroll"><table><tr><th>Betreiber</th><th class="r">Flotte</th><th class="r">Aufträge Vormonat</th><th>Marktanteil</th><th class="r hm">Umsatz Vormonat</th><th class="r">Ruf</th><th class="r">Pünktlich</th></tr>'+
+  L.map(x=>{const sh=tot?x.won/tot*100:totN?x.now/totN*100:0;return '<tr'+(x.me?' style="background:color-mix(in srgb,var(--gold) 10%,transparent)"':'')+'><td><b>'+esc(x.name)+'</b><br><span class="mut" style="font-size:12px">'+esc(x.txt)+' · '+esc(APX[x.base].city)+'</span></td><td class="r num">'+x.fleet+'</td><td class="r num">'+x.won+'<br><span class="mut" style="font-size:12px">jetzt '+x.now+'</span></td><td style="min-width:120px"><div class="rb"><div style="width:'+sh.toFixed(1)+'%;background:'+(x.me?'var(--gold)':'var(--mut)')+'"></div></div><span class="num" style="font-size:12px">'+sh.toFixed(0)+' %</span></td><td class="r num hm">'+eur(x.rev||0)+'</td><td class="r num">'+x.rep+'</td><td class="r num">'+Math.round(x.punct*100)+' %</td></tr>'}).join('')+'</table></div><p class="mut" style="font-size:13px">Marktanteil nach gewonnenen Aufträgen im Vormonat (im ersten Monat: laufender Monat). Pünktlich = Flüge mit weniger als 1 Stunde Verspätung.</p></div>'+
+  '<div class="panel"><h3>Branchen-Newsletter</h3>'+newsHTML(25)+'</div></div>'};
+V.cust=()=>{const L=S.cust.slice().sort((a,b)=>(b.flights>0)-(a.flights>0)||b.rep-a.rep);
+  return '<div class="wrap"><h2>Stammkunden</h2><p class="mut">Pünktliche Flüge und erfüllte Wünsche steigern den Ruf, Verspätungen, Subcharter und Stornos kosten ihn. Ab Ruf 80 kommen Direktanfragen ohne Konkurrenz. Kunden mit hohem Anspruch vergleichen deine Pünktlichkeit mit der Konkurrenz ('+Math.round(pqSum()*100)+' % gegen '+Math.round(rivalPunct()*100)+' %).</p><div class="grid">'+
+  L.map(C=>'<div class="panel" style="margin:0"><div class="row"><h3 style="font-size:20px">'+esc(C.name)+'</h3><span class="tag sp '+(C.type==='VIP'?'r':C.type==='Unternehmen'?'g':'')+'">'+C.type+'</span></div><p class="mut" style="margin:4px 0;font-size:13px">'+esc(APX[C.home].city)+' · fliegt gern nach '+C.favs.map(i=>esc(APX[i].city)).join(', ')+'<br>'+C.pax[0]+'–'+C.pax[1]+' Pax · '+(C.type==='VIP'?'besteht auf ':'mag ')+CLS[C.pref]+' · Pünktlichkeit '+(C.pn>=1.3?'sehr wichtig':C.pn>=1.1?'wichtig':'normal')+'</p>'+
+  '<div class="row" style="gap:8px;margin:8px 0 4px"><span style="font-size:13px">Ruf</span><div style="flex:1">'+repBar(C.rep)+'</div><b class="num">'+Math.round(C.rep)+'</b></div>'+
+  '<p style="margin:0;font-size:13px">'+(C.flights?C.flights+' Auftr'+(C.flights>1?'äge':'ag')+' · '+eur(C.rev)+' Umsatz · zuletzt '+fD(C.last):'<span class="mut">Noch nicht für dich geflogen</span>')+'</p>'+
+  (C.lost?'<p class="bad" style="margin:4px 0 0;font-size:13px">Bucht derzeit bei '+esc(RVX[C.lost].name)+'</p>':C.rep>=80?'<p class="good" style="margin:4px 0 0;font-size:13px">Schickt Direktanfragen</p>':'')+'</div>').join('')+'</div></div>'};
+
 V.fleet=()=>'<div class="wrap"><h2>Flotte</h2><p class="mut">Jets bleiben nach einem Charter am Zielort stehen. Schick sie zurück zur Basis oder nimm Anschlussaufträge von dort an – Leerflüge kosten Geld.</p><div class="grid">'+S.jets.map(j=>{const s=spec(j),[cl,t]=jetStatus(j);
   return '<div class="card"><div class="pic">'+pic(j.f)+'</div><div class="bd"><div class="row"><h3>'+j.reg+'</h3><span class="tag '+(j.own==='kauf'?'g':'')+' sp">'+(j.own==='kauf'?'Eigentum':'Leasing')+'</span></div><div>'+esc(s.mk+' '+s.name)+' · Bj. '+j.year+' · '+nf.format(j.hours)+' h · '+stars(j.cond)+'</div>'+
   '<div class="st"><span class="dot" style="background:var(--'+(cl==='mut'?'line':cl)+')"></span>'+esc(t)+'</div>'+
   (j.legs.length?'<div style="font-size:13px" class="mut">'+j.legs.slice(0,5).map(legTxt).join('<br>')+(j.legs.length>5?'<br>…':'')+'</div>':'')+
   '<div class="row" style="font-size:14px"><span class="mut">Basis</span><select data-c="sethome" data-j="'+j.id+'">'+S.hubs.map(h=>'<option value="'+h+'" '+(h===j.home?'selected':'')+'>'+h+' '+esc(APX[h].city)+'</option>').join('')+'</select></div>'+
-  '<div class="mut" style="font-size:13px">'+(j.own==='kauf'?'Marktwert '+eur(jetVal(j)):'Leasingrate '+eur(j.rate)+'/Monat')+' · Fixkosten '+eur(fixedMonthly(j))+'/Monat · Einsatztage diesen Monat '+((j.dd||[]).length)+' von 16 (danach Freelance)</div>'+
+  '<div class="mut" style="font-size:13px">'+(j.own==='kauf'?'Marktwert '+eur(jetVal(j)):'Leasingrate '+eur(j.rate)+'/Monat')+' · Fixkosten '+eur(fixedMonthly(j))+'/Monat · Einsatztage diesen Monat '+((j.dd||[]).length)+' von 15 (danach Freelance)</div>'+
   '<div class="row" style="margin-top:auto"><button data-a="home" data-j="'+j.id+'" '+(endState(j).loc===j.home||j.ready>S.t?'disabled':'')+'>Zur Basis</button>'+(j.own==='kauf'?'<button data-a="sell" data-j="'+j.id+'" '+(avail(j)?'':'disabled')+'>Verkaufen</button>':'<button data-a="ret" data-j="'+j.id+'" '+(avail(j)?'':'disabled')+'>Zurückgeben</button>')+'</div></div></div>'}).join('')+'</div></div>';
 V.market=()=>{
   const hubSel='<label class="row" style="font-size:14px"><span class="mut">Lieferung an</span><select data-c="hubsel">'+S.hubs.map(h=>'<option value="'+h+'" '+((ui.hubSel||S.home)===h?'selected':'')+'>'+h+' '+esc(APX[h].city)+'</option>').join('')+'</select></label>';
@@ -808,7 +917,7 @@ async function connect(){try{const c=window.claude;if(!c||!c.use)return;db=await
   const sn=await db.doc('data/users/'+uid+'/save').get();if(sn.exists){const o=JSON.parse(sn.data().json);if(!saved||o.t>=saved.t)saved=o;if(!S)savedInfo()}}catch(e){db=null}}
 
 /* ================= START & SCHLEIFE ================= */
-function showStart(){$('#start').style.display='flex';const sel=$('#sBase');const g={};AP.forEach(a=>{(g[a.cc]=g[a.cc]||[]).push(a)});
+function showStart(){$('#start').style.display='flex';$('#ver').textContent=VERSION;const sel=$('#sBase');const g={};AP.forEach(a=>{(g[a.cc]=g[a.cc]||[]).push(a)});
   sel.innerHTML=Object.keys(g).map(cc=>'<optgroup label="'+CC[cc]+'">'+g[cc].map(a=>'<option value="'+a.icao+'" '+(a.icao==='EDFE'?'selected':'')+'>'+esc(a.city)+' – '+esc(a.name)+' ('+a.icao+', '+nf.format(a.rwy)+' m)</option>').join('')+'</optgroup>').join('');savedInfo()}
 $('#sGo').onclick=()=>{const n=$('#sName').value.trim()||'Executive Jets';newGame(n,$('#sBase').value);S.month=curMonth(0);$('#start').style.display='none';ui.tab='dash';speed(1);draw(1);save(true)};
 let spd=0;const RATE={0:0,1:1/15,3:1/5,10:1/1.5,30:2};
@@ -829,7 +938,7 @@ let rsz=0;addEventListener('resize',()=>{clearTimeout(rsz);rsz=setTimeout(()=>{m
 fetch('map.json').then(r=>r.json()).then(m=>{MAP=m;if(S&&ui.tab==='dash')draw(1)}).catch(()=>{});
 const boot=d=>{if(d&&d.jets){S=migrate(d);$('#start').style.display='none';speed(1);draw(1)}else{loadLocal();showStart()}connect()};
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??null);
-window.__jet={get S(){return S},advance,plan,sendQuote,answer,calc,FAM,AP,ui,draw};
+window.__jet={get S(){return S},advance,plan,sendQuote,answer,calc,rivalBids,FAM,AP,ui,draw};
 }
 </script>
 </body>
