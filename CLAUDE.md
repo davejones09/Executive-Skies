@@ -60,6 +60,8 @@ Alles steckt in `index.html` (CSS + ein `<script>`-Block). Die Abschnitte im Scr
 - **Zoom Umlaufplan:** Stufen `ZL` (Pixel/Stunde), `zlGet`/`zlSet` (localStorage `es-zoom`), `zoomAt` hält die Zeit unter dem Zeiger fest (`ui.zAnchor`, `ui.t0`, `ui.LW`). Strg+Rad und Zwei-Finger-Pinch auf `.bsc`.
 - **Tutorial:** Abschnitt `TUTORIAL`, Schritte in `TUT` (`tab`, `sel` zum Hervorheben, `wait` als Bedingung, `act` = Mitmach-Schritt, `run` = Zeit darf laufen). Zustand `S.tut={step}`, Start über Startbildschirm oder „?“ (`tutStart`). Hervorhebung `tutHL` läuft nach jedem `draw`. Bild `img/mentor.webp` (Katharina Brenner).
 - **Sales & Charter:** `S.staff.sales`, `S.elAuto={on,pct}`; `elAutoTick` bietet Leerflüge 24–96 h vor Abflug an. Gehalt `SALES_SAL` in `crewMonth`.
+- **Neujets:** Abschnitt `NEUJETS: LIEFERUNG`. Lieferzeit `LEAD_W` (Wochen je Klasse), Lieferplatz-Angebot `slotOffer` (deterministisch pro Monat, ~30 %, 2–6 Wochen, +5–15 %), Leasing-Bestand `S.lstock` (`stockTick`, monatlich), Überbrückungsjet `bridgeJet` (`j.bridge`, Rate 70 %), bei `deliver` übernimmt der neue Jet Legs, Crew und Buchungen.
+- **Einstellungen:** `V.set` (Reiter `set`), `S.homeAsk` (`ask|auto|never`), `ui.lastSave`. Empty-Leg-Zahlen in `S.cur.elOff/el/elExp/elPct/elrev` (GuV `elrev`).
 - **Start:** Drei Startjets in `STARTERS` (Phenom 100, Citation M2, HondaJet, Wert ca. 1,5–2 Mio. €, Rest bis 3 Mio. € als Kapital). Firmenname zufällig aus `NM1`/`NM2` (`randName`).
 - **Spielstand-Kompatibilität:** Bei Strukturänderungen `S.v` erhöhen und `migrate()` erweitern. Alte Spielstände müssen ladbar bleiben.
 
@@ -104,6 +106,9 @@ Bewährt hat sich ein Bot, der über mehrere Spielmonate Angebote abgibt. Dabei 
 
 ## Fahrplan
 
+- **v0.18:** Balance-Durchgang. Test-Bot wie ein echter Spieler (Checks in ruhige Tage, Ersatzjets, Rückflug sinnvoll, keine Aufträge mit teurem Leerflug), dann Ausfälle, Checkkosten, Crew-Kosten und Nachfrage justieren.
+- **Ideen (von David gewünscht):** Spezialflughäfen (Courchevel, London City, Lugano, Samedan: nur mit geschulten Piloten/passenden Jets, höhere Preise), Kabine aufwerten (WLAN/Sitze/Bett, Standzeit in der Werft, besserer Preis und Ruf bei VIPs), Jahresabschluss (Steuern, Bilanz, Ranking „Bester Charterbetreiber“, Meilensteine).
+- **Vielleicht später:** Treibstoff-Absicherung, Nachtflugverbote und Slots. **Vorerst nicht:** Jet Cards, Owner-Management.
 - **B2:** Disponent mit Regeln (Mindestmarge, max. Leerflug, Aufschlag, Ad-hoc, Stammkunden zuerst); Grundsatz aus Flaggschiff: Automatisierung nur mit angestelltem Personal, jede Effizienz-Regel hat auch einen Nachteil. Dazu Kundenbeschwerden, Konjunktur, Fachmagazin-Bewertungen.
 - **Später:** PWA fürs iPhone (App-Icon nötig), drei Speicherplätze, Schwierigkeitsgrade, Code in `js/` und `css/` aufteilen.
 - **Phase 2:** AOC/CAMO (Crews und Wartung sind seit v0.12/v0.13 drin).
