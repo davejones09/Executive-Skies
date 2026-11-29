@@ -48,11 +48,11 @@ Alles steckt in `index.html` (CSS + ein `<script>`-Block). Die Abschnitte im Scr
 - **Einplanen:** `plan(j,r)` baut den Umlauf mit dem neuen Auftrag neu auf und liefert Mehrkosten (inkl. eingesparter Leerflüge). Erst bei Zusage wird `j.legs = p.legs` gesetzt.
 - **Angebote** blockieren keinen Jet. Bei einer Zusage werden kollidierende Angebote desselben Jets zurückgezogen.
 - **Umsatz** zählt in der GuV erst beim Fliegen (`rev` am letzten Charter-Leg), Geld kommt bei Zusage aufs Konto.
-- **Konkurrenz:** Die vier KI-Betreiber bieten nur, wenn ein Jet passt und frei in der Nähe steht (max. 1.600 km). Dazu bieten oft „andere Anbieter“ ohne Namen. Der Kunde wählt mit `decide()`: effektiver Preis `offerEff` = Preis × (1 − Boni aus `offerParts`: Klasse, Anreise `d0`, Ruf/Pünktlichkeit, Heimatmarkt 350 km, schnelle Antwort), gewichtet nach Kundentyp (`DW`), dazu weiches Budget `budOk` (ab +25 % sicher abgelehnt). Absagegrund aus `lossWhy`. In den ersten 3 Monaten Neukunden-Anfragen ohne Konkurrenz (`r.intro`). Anfragen ohne unser Angebot gehen beim Ablauf an die Konkurrenz (`settleLost`).
+- **Konkurrenz:** Die vier KI-Betreiber bieten nur, wenn ein Jet passt und frei in der Nähe steht (max. 1.600 km). Dazu bieten oft „andere Anbieter“ ohne Namen. Der Kunde wählt mit `decide()`: effektiver Preis `offerEff` = Preis × (1 − Boni aus `offerParts`: Klasse, Anreise `d0`, Ruf/Pünktlichkeit, Heimatmarkt 350 km, schnelle Antwort), gewichtet nach Kundentyp (`DW`), dazu weiches Budget `budOk` (ab +25 % sicher abgelehnt). Absagegrund aus `lossWhy`. Wäre unser Angebot nur am Budget gescheitert, kommt mit Wahrscheinlichkeit `HAGGLE[Kundentyp]` ein Gegenangebot (`counter` → Meldung Typ `counter`, `counterDone`, Buchung über `win`). In den ersten 3 Monaten Neukunden-Anfragen ohne Konkurrenz (`r.intro`). Anfragen ohne unser Angebot gehen beim Ablauf an die Konkurrenz (`settleLost`).
 - **Stammkunden:** Ruf 0–100. Pünktlich +3, verspätet (> 1 h) −6×Anspruch, Subcharter −4, Storno −15, Wunsch erfüllt +4/abgelehnt −3. Ab 80 Direktanfragen, unter 25 Abwanderung zur Konkurrenz, ab 40 Rückkehr. Kunden mit hohem Anspruch vergleichen monatlich die Pünktlichkeit mit der Konkurrenz.
 - **Spielstand-Kompatibilität:** Bei Strukturänderungen `S.v` erhöhen und `migrate()` erweitern. Alte Spielstände müssen ladbar bleiben.
 
-### Balance (Stand v0.7)
+### Balance (Stand v0.9)
 
 - Crew: max. 13 h Dienst, danach 10 h Ruhe; ab dem 16. Einsatztag im Monat Freelance-Crew (`FREE_DAY` = 1.400 €/Tag/Pilot).
 - Betriebsgemeinkosten: 12.000 € + 6.000 €/Jet + 2.500 €/Pilot im Monat.

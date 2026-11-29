@@ -115,7 +115,7 @@ Die neueste Version steht am Ende. Jede Version baut auf der vorherigen auf; Spi
 - Jetwise bietet rund 7 % unter Markt statt 12 %, ist dafür unpünktlicher.
 - Kleinere Anbieter ohne Namen bieten etwas weniger aggressiv und sind unterschiedlich zuverlässig.
 
-## v0.8 · Leerflüge und Empty Legs · aktuell
+## v0.8 · Leerflüge und Empty Legs
 
 *Leere Sitze bringen jetzt Geld, und du stellst deine Jets selbst dorthin, wo die Kunden sind.*
 
@@ -125,6 +125,21 @@ Die neueste Version steht am Ende. Jede Version baut auf der vorherigen auf; Spi
 - Empty Legs: Jeden Leerflug antippen und als Empty Leg zu einem eigenen Preis anbieten. Üblich sind 25–50 % vom Marktwert. Die Buchungschance hängt von Preis, Strecke und Saison ab.
 - Nachteil: Ab dem Angebot liegt der Leerflug fest und wird beim Umplanen nicht mehr verschoben. Ist er gebucht, fliegt er. Fällt der Jet aus, wird das Geld erstattet.
 - Eigene Farben im Umlaufplan für angebotene und gebuchte Empty Legs.
+
+## v0.9 · Verhandeln und Monatsblick · aktuell
+
+*Mehr Spielraum beim Preis, und die Dispo schaut einen Monat nach vorn.*
+
+**NEU**
+
+- Gegenangebote: Ist dein Preis nur etwas über dem Budget, sagt der Kunde oft nicht ab, sondern bietet weniger. Du kannst annehmen, dich in der Mitte treffen (dann nimmt er vielleicht ein anderes Angebot) oder ablehnen. VIPs und Unternehmen verhandeln eher als Broker.
+- Kalkulator: Der Regler geht jetzt von 60 % bis 200 % vom Marktwert. Der Aufschlag auf die Vollkosten steht daneben.
+- Schnellangebot einstellbar: wahlweise in % vom Marktwert oder als Aufschlag auf die Vollkosten.
+- Dispo: Umschalter Woche/Monat. Die Monatsansicht (Standard) zeigt 31 Tage im Voraus.
+
+**BALANCE**
+
+- Kundenbudgets streuen weiter, VIPs zahlen teils deutlich über Markt, Ad-hoc-Kunden rund 8 % mehr.
 
 ## Als Nächstes geplant
 
