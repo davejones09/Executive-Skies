@@ -54,6 +54,8 @@ Alles steckt in `index.html` (CSS + ein `<script>`-Block). Die Abschnitte im Scr
 - **Crew:** Abschnitt `CREW`. `S.crew` (Rolle `cpt|fo|fa`, `tr` = Familien-IDs, `sk` 1–5, `sat`, `sal`, `jet`, `st` aktiv|training), `S.pool` Personalmarkt (`poolTick`, Sonderpiloten Emil/Julia mit `sp`). Bedarf `needP`/`needF`, Status `crewGap`, Kapazität `crewCap` = 16 Tage pro Person; Rest Freelance in `crewMonth` (Monatsabschluss, auch Gehälter, Zufriedenheit, Kündigungen). Type Rating: `train`, fertig in `crewTick`. Verspätungschance × (1,15 − 0,05 × Können).
 - **Wartung:** Abschnitt `WARTUNG`. `j.wear` 0–100, `j.mh` Stunden seit kleinem Check (`MX_A` = 200), `j.lastC` letzter großer Check (jährlich). Checks sind Legs `k:'mx'` (`mx:'a'|'c'`, Boden wie `stay`), geplant über `mxCheck`/`mxModal`, automatisch über `mxAuto` (Sim-Bot, später Disponent), fertig in `mxDone`. Werften: `MRO` plus eigener Hangar `hx(h).mro` (−30 %). AOG-Chance × `mxMult` (Zustand, überfällig ×2). `mxDay` meldet fällige Checks.
 - **Umlegen:** `moveLegs(legs,x,b)` baut Auftrags-Legs für Jet `x` neu (Kosten, Zeiten), `applyMove` übernimmt. Bei AOG erzeugt `aogNote` Optionen eigene Jets → Subcharter → Storno (`n.d.alt`, `n.d.legs`). Manuell in der Dispo über `mvjob` (`movable`, `mvSave`).
+- **Tutorial:** Abschnitt `TUTORIAL`, Schritte in `TUT` (`tab`, `sel` zum Hervorheben, `wait` als Bedingung, `act` = Mitmach-Schritt, `run` = Zeit darf laufen). Zustand `S.tut={step}`, Start über Startbildschirm oder „?“ (`tutStart`). Hervorhebung `tutHL` läuft nach jedem `draw`. Bild `img/mentor.webp` (Katharina Brenner).
+- **Sales & Charter:** `S.staff.sales`, `S.elAuto={on,pct}`; `elAutoTick` bietet Leerflüge 24–96 h vor Abflug an. Gehalt `SALES_SAL` in `crewMonth`.
 - **Start:** Drei Startjets in `STARTERS` (Phenom 100, Citation M2, HondaJet, Wert ca. 1,5–2 Mio. €, Rest bis 3 Mio. € als Kapital). Firmenname zufällig aus `NM1`/`NM2` (`randName`).
 - **Spielstand-Kompatibilität:** Bei Strukturänderungen `S.v` erhöhen und `migrate()` erweitern. Alte Spielstände müssen ladbar bleiben.
 
@@ -99,6 +101,6 @@ Bewährt hat sich ein Bot, der über mehrere Spielmonate Angebote abgibt. Dabei 
 ## Fahrplan
 
 - **B2:** Disponent mit Regeln (Mindestmarge, max. Leerflug, Aufschlag, Ad-hoc, Stammkunden zuerst); Grundsatz aus Flaggschiff: Automatisierung nur mit angestelltem Personal, jede Effizienz-Regel hat auch einen Nachteil. Dazu Kundenbeschwerden, Konjunktur, Fachmagazin-Bewertungen.
-- **Später:** PWA fürs iPhone (App-Icon nötig), drei Speicherplätze, Schwierigkeitsgrade, optionales Tutorial, Code in `js/` und `css/` aufteilen.
+- **Später:** PWA fürs iPhone (App-Icon nötig), drei Speicherplätze, Schwierigkeitsgrade, Code in `js/` und `css/` aufteilen.
 - **Phase 2:** AOC/CAMO (Crews und Wartung sind seit v0.12/v0.13 drin).
 - **Phase 3/4:** Feinschliff, Meilensteine, Balancing.
