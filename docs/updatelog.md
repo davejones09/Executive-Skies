@@ -189,7 +189,7 @@ Die neueste Version steht am Ende. Jede Version baut auf der vorherigen auf; Spi
 - Mit etwas Glück tauchen die Top-Piloten Emil und Julia auf dem Personalmarkt auf.
 - Neue Jets melden, dass sie eine Crew brauchen. In der Dispo steht „Crew fehlt“ am Jet.
 
-## v0.13 · Wartung · aktuell
+## v0.13 · Wartung
 
 *Teil C und Abschluss des großen Updates „Basis, Crew & Technik“: Jets wollen gepflegt werden.*
 
@@ -205,6 +205,17 @@ Die neueste Version steht am Ende. Jede Version baut auf der vorherigen auf; Spi
 **BALANCE**
 
 - Die Wartungsrücklage pro Flugstunde sinkt um 35 %, weil die Checks jetzt einzeln bezahlt werden.
+
+## v0.14 · Eigener Ersatzjet · aktuell
+
+*Bei einem Ausfall springt zuerst die eigene Flotte ein.*
+
+**NEU**
+
+- Fällt ein Jet aus, prüft das Spiel für jeden betroffenen Auftrag, welche deiner anderen Jets ihn übernehmen können. Sie stehen als erste Option in der Meldung („Mit D-XXXX fliegen“), mit Mehrkosten im Text und im Ausfall-Fenster.
+- Ist der gewählte Ersatzjet bei der Entscheidung nicht mehr frei, kommt eine neue Meldung mit den aktuellen Möglichkeiten.
+- Gleiche oder größere Klasse kostet keinen Ruf, ein kleinerer Ersatzjet −2 beim Stammkunden. Der Umsatz bleibt bei dir.
+- In der Dispo lässt sich jeder gebuchte, noch nicht begonnene Charter auf einen anderen eigenen Jet umlegen. Der Betrag daneben zeigt Mehrkosten minus Ersparnis.
 
 ## Als Nächstes geplant
 
