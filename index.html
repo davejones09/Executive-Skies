@@ -125,6 +125,7 @@ td.r,th.r{text-align:right}
 .bar{position:absolute;top:12px;height:34px;border-radius:7px;font-size:12px;padding:0 6px;overflow:hidden;white-space:nowrap;line-height:34px;color:#0b1220;font-weight:600;cursor:pointer}
 .bar.charter{background:var(--good)}
 .bar.ferry{background:var(--warn)}
+.bar.ferry.man{box-shadow:inset 0 0 0 2px #0b1220}.bar.ferry.el-offen{background:repeating-linear-gradient(135deg,var(--warn) 0 6px,#e9c46a 6px 12px)}.bar.ferry.el-gebucht{background:linear-gradient(90deg,var(--warn),var(--good))}
 .bar.wait{background:transparent;border:1px solid var(--gold2);color:var(--gold);font-weight:500;line-height:32px}
 .bar.opt{background:repeating-linear-gradient(135deg,#d6b87e 0 6px,#a98a52 6px 12px)}
 .bar.stay{background:var(--gold);width:5px!important;padding:0}
@@ -364,7 +365,7 @@ const hasOpt=()=>false;
 function rebuild(j,extra){
   const s=spec(j),L=j.legs;let fixed=[],rest=L,loc=j.loc,at=Math.max(S.t,j.ready);
   if(L[0]&&L[0].dep<=S.t){fixed=[L[0]];rest=L.slice(1);loc=L[0].to;at=L[0].arr+(gnd(L[0])?0:TURN)}
-  const groups=[],gm={};for(const l of rest){if(l.k==='ferry')continue;const k=l.jid||('X'+groups.length);if(!gm[k]){gm[k]=[];groups.push(gm[k])}gm[k].push(l)}
+  const groups=[],gm={};for(const l of rest){if(l.k==='ferry'&&!l.man)continue;const k=l.jid||('X'+groups.length);if(!gm[k]){gm[k]=[];groups.push(gm[k])}gm[k].push(l)}
   if(extra)extra.forEach(g=>groups.push(g));
   groups.sort((a,b)=>a[0].dep-b[0].dep);
   const out=[],og=[];let cost=0;
@@ -449,7 +450,7 @@ function genReq(early,ov){
 }
 
 /* ================= WETTBEWERB & KUNDEN ================= */
-const VERSION='0.7',FREE_DAY=1400;
+const VERSION='0.8',FREE_DAY=1400;
 const overhead=()=>12000+6000*S.jets.length+2500*S.jets.reduce((a,j)=>a+C_CREWN[FX[j.f].cls],0);
 const RIVALS=[
   {id:'alp',name:'Alpenglanz Aviation',base:'LSZH',price:1.05,qual:78,punct:.95,cls:[2,3,4],start:['praetor-500','challenger-350','falcon-2000'],txt:'Premium, teuer, sehr pünktlich'},
@@ -539,6 +540,51 @@ function custRequest(C){const toFav=Math.random()<.7;let from=C.home,to=pick(C.f
   const r=genReq(false,{from,to,pax:ri(C.pax[0],C.pax[1]),cn:C.type,minCls:C.type==='VIP'?C.pref:0,cust:C.id});if(!r)return null;
   r.bud*=1+(C.rep-50)/500;if(C.rep>=80&&Math.random()<.4)r.direct=1;return r}
 
+/* ================= LEERFLÜGE & EMPTY LEGS ================= */
+// Eigene Verlegungen (man=1) und Empty Legs (l.el) liegen fest und werden von rebuild nicht neu erzeugt
+const elVal=(j,l)=>{const f=FX[j.f];return Math.round(C_RATE[f.cls]*l.h*1.55/50)*50};
+function elHour(j,l,price){const x=price/Math.max(1,elVal(j,l)),dm=Math.min(1.6,Math.max(dmul(l.from,l.dep),dmul(l.to,l.dep)));return Math.min(.08,.045*Math.exp(-(x-.25)*6)*(.7+.3*dm))}
+function elChance(j,l,price){const hrs=Math.max(0,l.dep-2-S.t);return 1-Math.pow(1-elHour(j,l,price),hrs)}
+const chTag=c=>c>=.6?['hoch','good']:c>=.3?['mittel','warn']:['niedrig','bad'];
+function mkPos(j,from,to,dep){const s=spec(j),fc=flightCost(s,from,to,0,0);return {k:'ferry',man:1,from,to,dep,arr:dep+fc.h,h:fc.h,d:fc.d,c:fc.c,fi:S.fuelIdx,jid:'P'+S.nid}}
+function posCheck(j,to,dep){const s=spec(j);if(APX[to].rwy<s.rwy)return {ok:0,why:'Piste in '+to+' zu kurz'};if(dep<S.t+1)return {ok:0,why:'Abflug muss mindestens 1 Std. in der Zukunft liegen'};if(j.ready>dep)return {ok:0,why:'Jet erst ab '+fDT(j.ready)+' verfügbar'};
+  // Startort: wo der Jet zu dem Zeitpunkt steht
+  let loc=j.loc;for(const l of j.legs){if(l.arr<=dep)loc=l.to}
+  if(loc===to)return {ok:0,why:'Jet steht dann schon in '+to};const l=mkPos(j,loc,to,dep);if(l.d>s.rng*.92)return {ok:0,why:'Reichweite zu gering'};
+  const rb=rebuild(j,[[l]]);if(!rb.ok)return {ok:0,why:rb.fail&&rb.fail[0]===l?rb.why:'Gefährdet Auftrag ab '+fDT(rb.fail?rb.fail[0].dep:dep)};const old=rebuild(j);return {ok:1,l,rb,cost:rb.cost-(old.ok?old.cost:0)}}
+function elOffer(j,l,price){if(!l.man){l.man=1;l.auto=1;l.jid='P'+S.nid++;const rb=rebuild(j);if(rb.ok)j.legs=rb.legs}l.el={price,st:'offen',t:S.t};log('Empty Leg '+l.from+' → '+l.to+' ('+fDT(l.dep)+') für '+eur(price)+' angeboten.');dirty=true}
+function elWithdraw(j,l){if(!l.el||l.el.st==='gebucht')return;delete l.el;if(l.auto){j.legs=j.legs.filter(x=>x!==l);const rb=rebuild(j);if(rb.ok)j.legs=rb.legs}dirty=true}
+function posCancel(j,l){if(l.el&&l.el.st==='gebucht')return;j.legs=j.legs.filter(x=>x!==l);const rb=rebuild(j);if(rb.ok)j.legs=rb.legs;else replan(j);log('Verlegung '+l.from+' → '+l.to+' abgesagt.');dirty=true}
+function elTick(){for(const j of S.jets)for(const l of j.legs){const e=l.el;if(!e||e.st!=='offen')continue;
+  if(l.dep-S.t<=2){e.st='verfallen';log('Empty Leg '+l.from+' → '+l.to+' fand keinen Kunden.');continue}
+  if(Math.random()<elHour(j,l,e.price)){e.st='gebucht';e.pax=ri(1,Math.min(5,spec(j).pax));l.k2='el';l.c.cat=(l.c.cat||0)+e.pax*65;l.rev=e.price;S.cash+=e.price;S.cur.el=(S.cur.el||0)+1;
+    log('Empty Leg '+l.from+' → '+l.to+' gebucht: '+e.pax+' Pax, '+eur(e.price)+'.');toast('Empty Leg gebucht: '+l.from+' → '+l.to+' · '+eur(e.price));autoPause();dirty=true}}}
+function elRefund(l){if(l.el&&l.el.st==='gebucht'){S.cash-=l.el.price;l.rev=0;log('Empty Leg '+l.from+' → '+l.to+' fällt aus, '+eur(l.el.price)+' erstattet.');toast('Empty Leg storniert, Geld erstattet')}}
+// Modal: Jet verlegen
+function posModal(jid){const j=S.jets.find(x=>x.id==jid);if(!j)return;const s=spec(j);
+  const aps=AP.filter(a=>a.rwy>=s.rwy).sort((a,b)=>a.city.localeCompare(b.city,'de'));const d0=Math.floor(S.t/24);
+  const days=[];for(let i=0;i<14;i++){const t=(d0+i)*24;days.push('<option value="'+t+'">'+WD[D(t).getUTCDay()]+' '+p2(D(t).getUTCDate())+'.'+p2(D(t).getUTCMonth()+1)+'.</option>')}
+  const hrs=[];for(let h=0;h<24;h++)hrs.push('<option value="'+h+'">'+p2(h)+':00</option>');
+  modal('<div class="in"><div class="row"><h2>Jet verlegen</h2><span class="sp tag">'+j.reg+'</span></div><p class="mut" style="font-size:14px">Stell den Jet dorthin, wo du Aufträge erwartest, etwa vor Events oder in der Skisaison. Kunden mögen einen Jet vor Ort. Den Flug zahlst du selbst, außer du verkaufst ihn als Empty Leg.</p>'+
+  '<div class="row" style="gap:8px;flex-wrap:wrap"><label class="mut" style="display:flex;flex-direction:column;font-size:13px">Ziel<select id="pTo">'+aps.map(a=>'<option value="'+a.icao+'">'+esc(a.city)+' · '+a.icao+'</option>').join('')+'</select></label><label class="mut" style="display:flex;flex-direction:column;font-size:13px">Tag (UTC)<select id="pD">'+days.join('')+'</select></label><label class="mut" style="display:flex;flex-direction:column;font-size:13px">Abflug<select id="pH">'+hrs.join('')+'</select></label></div>'+
+  '<div id="pInfo" style="margin:10px 0;font-size:14px"></div>'+
+  '<label class="row" style="gap:8px;font-size:14px"><input type="checkbox" id="pEl" style="min-height:0;width:18px;height:18px">Als Empty Leg anbieten für</label><div class="row" style="gap:8px;margin-top:4px"><input type="number" id="pP" step="50" min="0" style="width:150px"><span id="pCh" style="font-size:13px"></span></div>'+
+  '<div class="row" style="margin-top:12px"><button class="pri" id="pGo" data-a="posgo" data-j="'+j.id+'">Verlegen</button><button data-a="close">Abbrechen</button></div></div>');
+  const nx=Math.ceil(S.t+3);$('#pD').value=Math.floor(nx/24)*24;$('#pH').value=nx%24;$('#pTo').value=j.home!==j.loc?j.home:(aps.find(a=>a.icao!==j.loc&&a.dem>3)||aps[0]).icao;
+  let auto=true;const upd=()=>{const dep=+$('#pD').value+ +$('#pH').value,c=posCheck(j,$('#pTo').value,dep);ui.pos=c.ok?c:null;$('#pGo').disabled=!c.ok;
+    if(!c.ok){$('#pInfo').innerHTML='<span class="bad">'+esc(c.why)+'</span>';$('#pCh').textContent='';return}
+    $('#pInfo').innerHTML='<b>'+c.l.from+' → '+c.l.to+'</b> · '+km(c.l.d)+' · '+hm(c.l.h)+' · Ankunft '+fDT(c.l.arr)+'<br>Mehrkosten im Umlauf <b>'+eur(c.cost)+'</b> <span class="mut">(Flug '+eur(sumC(c.l.c))+', Leerflüge danach eingerechnet)</span>';
+    const v=elVal(j,c.l);if(auto)$('#pP').value=Math.round(v*.35/50)*50;const ch=chTag(elChance(j,c.l,+$('#pP').value||0));$('#pCh').innerHTML='Marktwert ca. '+eur(v)+' · Buchungschance <b class="'+ch[1]+'">'+ch[0]+'</b>'};
+  ['pTo','pD','pH'].forEach(i=>$('#'+i).onchange=upd);$('#pP').oninput=()=>{auto=false;$('#pEl').checked=true;upd()};upd()}
+// Modal-Teil für Leerflüge im Umlauf
+function elPart(j,l,i){if(l.k!=='ferry')return '';const e=l.el,v=elVal(j,l);
+  if(e&&e.st==='gebucht')return '<p class="good">Empty Leg gebucht: '+e.pax+' Pax, '+eur(e.price)+'. Abflugzeit liegt fest.</p>';
+  if(e&&e.st==='offen'){const ch=chTag(elChance(j,l,e.price));return '<p>Als Empty Leg angeboten für <b>'+eur(e.price)+'</b> · Buchungschance <b class="'+ch[1]+'">'+ch[0]+'</b></p><div class="row"><button data-a="elwd" data-j="'+j.id+'" data-i="'+i+'">Angebot zurückziehen</button></div>'}
+  if(e&&e.st==='verfallen')return '<p class="mut">Als Empty Leg angeboten, aber kein Kunde gefunden.</p>'+(l.auto?'':'<div class="row"><button data-a="poscx" data-j="'+j.id+'" data-i="'+i+'">Verlegung absagen</button></div>');
+  if(l.dep-S.t<=2)return '';
+  const p0=Math.round(v*.35/50)*50,ch=chTag(elChance(j,l,p0));
+  return '<h3 style="margin-top:10px">Als Empty Leg anbieten</h3><p class="mut" style="font-size:13px">Leerflüge werden oft günstig an Kurzentschlossene verkauft (meist 25–50 % vom Marktwert, hier ca. '+eur(v)+'). Nachteil: Ab dem Angebot liegt der Flug fest und wird beim Umplanen nicht mehr verschoben. Ist er gebucht, fliegt er.</p><div class="row" style="gap:8px"><input type="number" id="eP" step="50" min="0" value="'+p0+'" style="width:150px"><span id="eCh" style="font-size:13px">Buchungschance <b class="'+ch[1]+'">'+ch[0]+'</b></span></div><div class="row" style="margin-top:8px"><button class="pri" data-a="eloffer" data-j="'+j.id+'" data-i="'+i+'">Anbieten</button>'+(l.man&&!l.auto?'<button data-a="poscx" data-j="'+j.id+'" data-i="'+i+'">Verlegung absagen</button>':'')+'</div>'}
+
 /* ================= ENGINE ================= */
 function book(c){for(const k in c){S.cur[k]=(S.cur[k]||0)+c[k];S.cash-=c[k]}}
 function finishLeg(j,l){
@@ -546,6 +592,7 @@ function finishLeg(j,l){
   book(l.c);j.loc=l.to;
   const fl=l.k==='charter'||l.k==='ferry';
   if(fl){j.hours+=l.h;S.cur.bh+=l.h;j.dd=j.dd||[];const d0=Math.floor((l.dep-1)/24),d1=Math.floor(l.arr/24);for(let d=d0;d<=d1;d++)if(!j.dd.includes(d))j.dd.push(d)}
+  if(l.k==='ferry'&&l.rev){S.cur.rev+=l.rev}
   if(l.k==='charter'){S.cur.flights++;const b=S.book[l.rid];const late=l.arr0!=null&&l.arr-l.arr0>1;if(late){S.cur.plate=(S.cur.plate||0)+1;if(b)b.late=1}else S.cur.pok=(S.cur.pok||0)+1;
     if(l.rev){S.cur.rev+=l.rev;if(b&&b.r.cust!=null){const C=S.cust[b.r.cust];C.flights++;C.rev+=b.price;C.last=S.t;custRep(C.id,b.late?-6*C.pn:3+(C.pn>1.2?1:0),'Verspätungen')}delete S.book[l.rid]}}
   if(fl){const nx=j.legs[0];if(!(nx&&nx.jid&&nx.jid===l.jid)){const age=yr(S.t)-j.year;const p=.011*(1+(3-j.cond)*.25)*(1+Math.max(0,age-10)*.03);if(Math.random()<p)aog(j)}}
@@ -563,7 +610,7 @@ function incident(j,days,cost,hit){if(typeof document==='undefined'||!$('#modal'
   '<div class="row" style="margin-top:12px"><button class="pri" data-a="incdispo">Zur Dispo</button><button data-a="close">Schließen</button></div></div>');if(spd)speed(0)}
 function replan(j){
   for(let n=0;n<60;n++){const rb=rebuild(j);if(rb.ok){j.legs=rb.legs;return}
-    const g=rb.fail,rid=g[0].rid;j.legs=j.legs.filter(l=>!g.includes(l)&&!(rid&&l.rid===rid));
+    const g=rb.fail,rid=g[0].rid;g.forEach(elRefund);j.legs=j.legs.filter(l=>!g.includes(l)&&!(rid&&l.rid===rid));
     const b=rid&&S.book[rid];if(b){const sub=Math.round(b.r.mkt*rf(1.1,1.35)/50)*50;addNote({type:'aog',title:'Auftrag '+b.r.from+' → '+b.r.to+' gefährdet',text:j.reg+' kann den Auftrag ab '+fDT(g[0].dep)+' nicht durchführen ('+rb.why+'). Ersatz durch einen Partner kostet '+eur(sub)+'. Storno: Erstattung plus 25 % Entschädigung ('+eur(b.price*1.25)+').',red:1,due:Math.max(S.t+1,g[0].dep-1),def:1,opts:['Subcharter für '+eur(sub),'Stornieren'],d:{rid,sub}})}}
 }
 function delay(j,i,dh){const L=j.legs;L[i].dep+=dh;L[i].arr+=dh;
@@ -619,6 +666,7 @@ function hourTick(){
   while(n-->0){const r=genReq();if(r){S.reqs.push(r);if(r.adhoc&&S.jets.some(j=>plan(j,r).ok))toast('Ad-hoc-Anfrage '+r.from+' → '+r.to+', Markt ca. '+eur(r.mkt))}}
   for(const C of S.cust){if(Math.random()<C.freq/720*(C.lost?.25:1)*(.6+C.rep/100)){const r=custRequest(C);if(r){S.reqs.push(r);if(r.direct)toast('Direktanfrage von '+C.name)}}}
   S.reqs=S.reqs.filter(r=>{if(r.q||r.exp>S.t)return true;settleLost(r);return false});
+  elTick();
 }
 function dayTick(){
   if(curMonth(S.t)!==S.month){closeMonth();S.month=curMonth(S.t)}
@@ -695,7 +743,14 @@ const ACT={
   row:d=>{if(!ui.sel)return;calc(ui.sel,+d.j)},
   calc:d=>calc(+d.r,+d.j),
   leg:d=>{const j=S.jets.find(x=>x.id==d.j),l=j&&j.legs[+d.i];if(!l)return;const b=l.rid&&S.book[l.rid];
-    modal('<div class="in"><h3>'+j.reg+' · '+({charter:'Charter',ferry:'Leerflug',wait:'Standzeit'}[l.k])+(l.opt?' (Angebot offen)':'')+'</h3><p>'+(l.k==='wait'?'In '+esc(apL(l.to)):esc(apL(l.from))+' → '+esc(apL(l.to))+' · '+km(l.d)+' · '+hm(l.h))+'<br>'+fDT(l.dep)+' bis '+fDT(l.arr)+'</p><p class="mut">Kosten '+eur(sumC(l.c))+(b?' · Auftrag über '+eur(b.price)+' ('+esc(b.r.client)+', '+b.r.pax+' Pax)':'')+'</p><button data-a="close">Schließen</button></div>')},
+    modal('<div class="in"><h3>'+j.reg+' · '+(l.k==='ferry'?(l.el&&l.el.st==='gebucht'?'Empty Leg':l.man&&!l.auto?'Verlegung':'Leerflug'):{charter:'Charter',wait:'Standzeit',stay:'Basis'}[l.k])+(l.opt?' (Angebot offen)':'')+'</h3><p>'+(l.k==='wait'?'In '+esc(apL(l.to)):esc(apL(l.from))+' → '+esc(apL(l.to))+' · '+km(l.d)+' · '+hm(l.h))+'<br>'+fDT(l.dep)+' bis '+fDT(l.arr)+'</p><p class="mut">Kosten '+eur(sumC(l.c))+(b?' · Auftrag über '+eur(b.price)+' ('+esc(b.r.client)+', '+b.r.pax+' Pax)':'')+'</p>'+elPart(j,l,+d.i)+'<div class="row" style="margin-top:8px"><button data-a="close">Schließen</button></div></div>');
+    const P=$('#eP');if(P)P.oninput=()=>{const c=chTag(elChance(j,l,+P.value||0));$('#eCh').innerHTML='Buchungschance <b class="'+c[1]+'">'+c[0]+'</b>'}},
+  eloffer:d=>{const j=S.jets.find(x=>x.id==d.j),l=j&&j.legs[+d.i];const pr=Math.round(+$('#eP').value||0);if(!l||pr<=0)return;elOffer(j,l,pr);closeModal();toast('Empty Leg angeboten');draw(1)},
+  elwd:d=>{const j=S.jets.find(x=>x.id==d.j),l=j&&j.legs[+d.i];if(l)elWithdraw(j,l);closeModal();draw(1)},
+  poscx:d=>{const j=S.jets.find(x=>x.id==d.j),l=j&&j.legs[+d.i];if(l)posCancel(j,l);closeModal();draw(1)},
+  pos:d=>posModal(d.j),
+  posgo:d=>{const j=S.jets.find(x=>x.id==d.j),c=ui.pos;if(!j||!c)return;const pr=Math.round(+$('#pP').value||0);const el=$('#pEl').checked&&pr>0;
+    const c2=posCheck(j,c.l.to,c.l.dep);if(!c2.ok){toast(c2.why);return}S.nid++;j.legs=c2.rb.legs;log(j.reg+' wird verlegt: '+c2.l.from+' → '+c2.l.to+' am '+fDT(c2.l.dep)+'.');if(el)elOffer(j,c2.l,pr);closeModal();toast('Verlegung geplant'+(el?' · Empty Leg angeboten':''));draw(1)},
   send:d=>{const r=S.reqs.find(x=>x.id==d.r),j=S.jets.find(x=>x.id==d.j);const pr=Math.round(+$('#cP').value||0);if(!r||!j||pr<=0)return;S.mk=+$('#cR').value;if(sendQuote(r,j,pr)){closeModal();ui.sel=null;toast('Angebot gesendet');draw(1)}},
   note:d=>{const n=S.notes.find(x=>x.id==d.n);if(n)resolve(n,+d.o);draw(1)},
   dismiss:d=>{S.notes=S.notes.filter(x=>x.id!=d.n);draw(1)},
@@ -793,7 +848,7 @@ function mapHTML(){if(!MAP)return '<div class="mapw"><p class="mut" style="paddi
   '<div class="leg"><span><span class="dot" style="background:var(--good)"></span>Charter</span><span><span class="dot" style="background:var(--warn)"></span>Leerflug</span><span><span class="dot" style="background:var(--ink)"></span>am Boden</span><span><span class="dot" style="background:var(--bad)"></span>Ausfall / Event</span><span><span class="dot" style="background:var(--gold)"></span>Hub</span></div>'+
   '<div id="mapInfo">'+infoHTML()+'</div></div>'}
 function infoHTML(){const j=ui.mapSel&&S.jets.find(x=>x.id===ui.mapSel);return (j?'<div class="info"><div class="row"><b>'+j.reg+'</b><span class="mut">'+esc(VAR(j).n)+'</span><button class="sp" data-a="mapsel" data-j="'+j.id+'" style="min-height:30px;padding:2px 10px">Schließen</button></div><div class="st" style="margin-top:4px">'+esc(jetStatus(j)[1])+'</div>'+(j.legs.length?'<div class="mut" style="font-size:13px;margin-top:4px">'+j.legs.slice(0,3).map(legTxt).join('<br>')+'</div>':'')+'</div>':'')}
-const legTxt=l=>(l.k==='stay'?'Zurück an Basis '+l.to:l.k==='wait'?(l.sb?'Standby ':'Standzeit ')+l.to:(l.k==='charter'?'Charter ':'Leerflug ')+l.from+'→'+l.to)+' '+fDT(l.dep)+(l.opt?' (Option)':'');
+const legTxt=l=>(l.k==='stay'?'Zurück an Basis '+l.to:l.k==='wait'?(l.sb?'Standby ':'Standzeit ')+l.to:(l.k==='charter'?'Charter ':l.el&&l.el.st==='gebucht'?'Empty Leg ':l.man&&!l.auto?'Verlegung ':'Leerflug ')+l.from+'→'+l.to)+' '+fDT(l.dep)+(l.opt?' (Option)':'');
 
 /* ================= DARSTELLUNG ================= */
 function specTable(f,v){return '<div class="spec"><div><small>Klasse</small>'+CLS[f.cls]+'</div><div><small>Passagiere</small>bis '+f.pax+'</div><div><small>Reichweite</small>'+km(v.rng)+'</div><div><small>Reisegeschw.</small>'+f.spd+' km/h</div><div><small>Startstrecke</small>'+nf.format(f.rwy)+' m</div><div><small>Verbrauch</small>'+nf.format(f.fuel)+' kg/h</div><div><small>Crew</small>'+C_CREWN[f.cls]+(f.sp?' (Single-Pilot zugelassen)':'')+'</div><div><small>Kosten/Std. var.</small>'+eurF(f.fuel*FUEL*(S?S.fuelIdx:1)+f.mnt*USD)+'</div><div><small>Charterrate Markt</small>'+eurF(C_RATE[f.cls])+'/h</div></div>'+(f.unpaved?'<p class="gold" style="font-size:13px;margin:4px 0">Zugelassen für unbefestigte Pisten.</p>':'')}
@@ -802,7 +857,7 @@ function jetStatus(j){
   if(j.aog&&j.ready>S.t)return ['bad','Technischer Ausfall in '+APX[j.loc].city+' bis '+fDT(j.ready)];
   if(j.ready>S.t)return ['warn','Überführung, bereit ab '+fDT(j.ready)];
   const l=j.legs[0];
-  if(l&&!l.opt&&l.dep<=S.t){if(l.k==='wait')return ['gold',(l.sb?'Standby für Kunde in ':'Wartet in ')+APX[l.to].city+' bis '+fDT(l.arr)];const pr=(S.t-l.dep)/(l.arr-l.dep);return [l.k==='charter'?'good':'warn',(l.k==='charter'?'Charter ':'Leerflug ')+l.from+' → '+l.to+' · '+Math.round(pr*100)+' %, an '+fT(l.arr)]}
+  if(l&&!l.opt&&l.dep<=S.t){if(l.k==='wait')return ['gold',(l.sb?'Standby für Kunde in ':'Wartet in ')+APX[l.to].city+' bis '+fDT(l.arr)];const pr=(S.t-l.dep)/(l.arr-l.dep);return [l.k==='charter'?'good':'warn',(l.k==='charter'?'Charter ':l.el&&l.el.st==='gebucht'?'Empty Leg ':l.man&&!l.auto?'Verlegung ':'Leerflug ')+l.from+' → '+l.to+' · '+Math.round(pr*100)+' %, an '+fT(l.arr)]}
   return ['mut','Am Boden in '+apL(j.loc)+(l?' · nächster Abflug '+fDT(l.dep):'')];
 }
 let topName=null;
@@ -837,10 +892,10 @@ function boardHTML(PC){
     {let cur=Math.max(S.t,j.ready),loc=j.loc;const L=j.legs;let i0=0;if(L[0]&&L[0].dep<=S.t){cur=L[0].arr;loc=L[0].to;i0=1}
       for(let i=i0;i<=L.length;i++){const nd=i<L.length?L[i].dep:Infinity,gap=nd-cur;const aw=(Math.min(nd,t0+span)-Math.max(cur,t0))*px-10;if(cur<t0+span&&aw>30)bars+='<div class="gl" style="left:'+(X(Math.max(cur,t0))+5)+'px;max-width:'+aw+'px">'+loc+(gap>=6&&aw>150?(nd===Infinity?' · frei':' · frei bis '+fDT(nd)):'')+'</div>';if(i<L.length){cur=L[i].arr;loc=L[i].to}}}
     S.quotes.filter(q=>q.jid===j.id&&q.legs).forEach(q=>q.legs.forEach(l=>{if(l.k!=='wait')bars+=bar(l,'opt','title="Angebot offen: '+eur(q.price)+'"','Angebot')}));
-    j.legs.forEach((l,i)=>{const lab=l.k==='wait'?(l.sb?'Standby ':'Standzeit ')+l.to:l.k==='stay'?'Basis':l.from+' → '+l.to;bars+=bar(l,l.k,'data-a="leg" data-j="'+j.id+'" data-i="'+i+'" title="'+esc(legTxt(l))+'"',lab)});
+    j.legs.forEach((l,i)=>{const lab=l.k==='wait'?(l.sb?'Standby ':'Standzeit ')+l.to:l.k==='stay'?'Basis':(l.el&&l.el.st!=='verfallen'?(l.el.st==='gebucht'?'Empty Leg ':'EL? '):'')+l.from+' → '+l.to;bars+=bar(l,l.k+(l.man?' man':'')+(l.el?' el-'+l.el.st:''),'data-a="leg" data-j="'+j.id+'" data-i="'+i+'" title="'+esc(legTxt(l))+'"',lab)});
     let lab2='';
     if(r){const p=(PC&&PC.get(r.id)?PC.get(r.id).find(x=>x.j===j).p:plan(j,r));if(p.ok){[...p.newF,...p.jobLegs].forEach(l=>{bars+=bar(l,'gh '+l.k,'',l.k==='wait'?'Standby':l.from+' → '+l.to)});lab2='<div class="ok">Vollkosten '+eur(p.cost+p.fix)+(p.fd<0?' · spart Leerflug':'')+'</div>'}else lab2='<div class="why">'+esc(p.why)+'</div>'}
-    const ss=shortSt(j);return '<div class="br" data-row="'+j.id+'"><div class="lab"><b>'+j.reg+'</b> <span class="mut" style="font-size:12px">'+esc(VAR(j).n)+'</span><div style="font-size:12px"><span class="dot" style="background:var(--'+ss[0]+')"></span>'+esc(ss[1])+'</div>'+lab2+'</div><div class="trk" style="width:'+W+'px" data-a="row" data-j="'+j.id+'">'+bars+'</div></div>'}).join('');
+    const ss=shortSt(j);return '<div class="br" data-row="'+j.id+'"><div class="lab"><b>'+j.reg+'</b> <span class="mut" style="font-size:12px">'+esc(VAR(j).n)+'</span> <button data-a="pos" data-j="'+j.id+'" style="min-height:26px;padding:1px 8px;font-size:12px">Verlegen</button><div style="font-size:12px"><span class="dot" style="background:var(--'+ss[0]+')"></span>'+esc(ss[1])+'</div>'+lab2+'</div><div class="trk" style="width:'+W+'px" data-a="row" data-j="'+j.id+'">'+bars+'</div></div>'}).join('');
   return '<div class="bsc" data-keep="board"><div class="brd" style="width:'+(W+LW)+'px"><div class="bh"><div class="lab mut">'+(r?'Vorschau':'Jet')+'</div><div class="trk" style="width:'+W+'px">'+head+'</div></div>'+rows+'<div class="now" style="left:'+(LW+X(S.t))+'px"></div></div></div>';
 }
 const QST={offen:['g','offen'],zusage:['ok','Zusage'],absage:['r','Absage'],'zurück':['a','zurückgezogen']};
@@ -855,7 +910,7 @@ V.dispo=()=>{
     return '<div class="rq'+(ui.sel===q.id?' sel':'')+(q.q?' q':'')+'" draggable="'+(!q.q)+'" data-a="sel" data-r="'+q.id+'" data-drag="'+q.id+'" tabindex="0"><div class="rt">'+q.from+' → '+q.to+(q.rt?' → '+q.from:'')+'<span class="num">'+eur(q.mkt)+'</span></div><small>'+esc(APX[q.from].city+' – '+APX[q.to].city)+' · '+km(q.d)+'</small><small>'+fDT(q.dep)+(q.rt?' · zurück '+fDT(q.dep+q.stay*24):'')+' · '+q.pax+' Pax · '+(q.cust!=null?'<b class="gold">'+esc(S.cust[q.cust].name)+'</b>':esc(q.client))+(q.minCls?' · mind. '+CLS[q.minCls]:'')+'</small><div class="row" style="gap:6px;margin-top:4px">'+(q.direct?'<span class="tag g" style="border-color:var(--good);color:var(--good)">'+(q.intro?'Neukunde testet dich':'Direktanfrage')+'</span>':'')+(q.cust!=null?'<span class="tag">Stammkunde · Ruf '+Math.round(S.cust[q.cust].rep)+'</span>':'')+(q.adhoc?'<span class="tag r">Ad-hoc</span>':'')+(q.rt?'<span class="tag'+(q.sb?' a':'')+'">'+(q.sb?'Standby '+q.stay+' T.':'Rückflug separat')+'</span>':'')+(q.gap?'<span class="tag g">passt in Lücke</span>':'')+(q.q?'<span class="tag g">Angebot '+eur(q.q.price)+' · Antwort bis '+fT(q.q.at)+'</span>':'<span class="tag'+(n?' g':'')+'">'+(n?n+' Jet'+(n>1?'s':'')+' möglich':'kein Jet frei')+'</span><span class="mut" style="font-size:12px">läuft ab '+fT(q.exp)+'</span>')+'</div>'+quick+'</div>'};
   return '<div class="wrap">'+notesHTML()+'<div class="dsp"><div><div class="row" style="margin-bottom:8px"><h3>Anfragen</h3><span class="sp mut" style="font-size:13px">rechts: Marktwert ca.</span></div><div class="rl" data-keep="rl">'+L.map(card).join('')+(L.length?'':'<p class="mut">Gerade keine Anfragen.</p>')+'</div></div>'+
   '<div class="bcol"><div class="row" style="margin-bottom:8px"><h3>Umlaufplan</h3><span class="sp mut" style="font-size:13px">'+(r?'Vorschau für '+r.from+' → '+r.to+': Zeile antippen oder Anfrage hineinziehen, dann kalkulieren':'Anfrage wählen, um die Einplanung zu sehen')+'</span></div><div class="bwrap">'+boardHTML(PC)+'</div>'+
-  '<div class="row mut" style="font-size:13px;margin-top:8px;gap:14px"><span><span class="dot" style="background:var(--good)"></span>Charter</span><span><span class="dot" style="background:var(--warn)"></span>Leerflug (automatisch)</span><span><span class="dot" style="border:1px solid var(--gold2)"></span>Standby</span><span><span class="dot" style="background:var(--gold2)"></span>Angebot offen</span><span><span class="dot" style="background:var(--bad)"></span>Ausfall</span><span>Rote Linie = jetzt (UTC)</span></div>'+
+  '<div class="row mut" style="font-size:13px;margin-top:8px;gap:14px"><span><span class="dot" style="background:var(--good)"></span>Charter</span><span><span class="dot" style="background:var(--warn)"></span>Leerflug (antippen: als Empty Leg anbieten)</span><span><span class="dot" style="background:linear-gradient(90deg,var(--warn),var(--good))"></span>Empty Leg gebucht</span><span><span class="dot" style="border:1px solid var(--gold2)"></span>Standby</span><span><span class="dot" style="background:var(--gold2)"></span>Angebot offen</span><span><span class="dot" style="background:var(--bad)"></span>Ausfall</span><span>Rote Linie = jetzt (UTC)</span></div>'+
   '<div class="panel"><h3 style="margin-bottom:6px">Meine Angebote</h3><div data-keep="qh">'+quotesHTML()+'</div></div></div></div></div>';
 };
 const CAT={markt:'Markt',konkurrenz:'Konkurrenz',kunde:'Kunden',event:'Event',erfolg:'Erfolg'};
