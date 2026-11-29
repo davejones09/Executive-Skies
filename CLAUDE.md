@@ -63,6 +63,7 @@ Alles steckt in `index.html` (CSS + ein `<script>`-Block). Die Abschnitte im Scr
 - **Neujets:** Abschnitt `NEUJETS: LIEFERUNG`. Lieferzeit `LEAD_W` (Wochen je Klasse), Lieferplatz-Angebot `slotOffer` (deterministisch pro Monat, ~30 %, 2–6 Wochen, +5–15 %), Leasing-Bestand `S.lstock` (`stockTick`, monatlich), Überbrückungsjet `bridgeJet` (`j.bridge`, Rate 70 %), bei `deliver` übernimmt der neue Jet Legs, Crew und Buchungen.
 - **Einstellungen:** `V.set` (Reiter `set`), `S.homeAsk` (`ask|auto|never`), `ui.lastSave`. Empty-Leg-Zahlen in `S.cur.elOff/el/elExp/elPct/elrev` (GuV `elrev`).
 - **Start:** Drei Startjets in `STARTERS` (Phenom 100, Citation M2, HondaJet, Wert ca. 1,5–2 Mio. €, Rest bis 3 Mio. € als Kapital). Firmenname zufällig aus `NM1`/`NM2` (`randName`).
+- **Spielstände & Modus:** 3 Plätze (`slot`, `saves`, localStorage `skey(i)`: Platz 1 = `jetsim-save`, sonst `jetsim-save-2/3`), Übersicht `savedInfo`, Auswahl `slotSel`, Löschen `sdel`. `S.mode` `real|game` (seit `S.v`=10, einmal beim Start, danach fest), Faktoren in `MODE`, Zugriff `gm(k)`: `fix` (Gehälter, Gemeinkosten, Hangar, Versicherung, Hubs), `req`, `bud`, `aog`, `cap`. Marktpreise bleiben gleich.
 - **Spielstand-Kompatibilität:** Bei Strukturänderungen `S.v` erhöhen und `migrate()` erweitern. Alte Spielstände müssen ladbar bleiben.
 
 ### Balance (Stand v0.13)
@@ -70,7 +71,7 @@ Alles steckt in `index.html` (CSS + ein `<script>`-Block). Die Abschnitte im Scr
 - Crew: max. 13 h Dienst, danach 10 h Ruhe; eigene Crew reicht für 16 Einsatztage pro Person, darüber Freelance (`FREE_DAY` = 1.400 €/Tag/Position).
 - Betriebsgemeinkosten: 10.000 € + 4.500 €/Jet + 2.500 €/Pilot im Monat. Crew-Übernachtung: 190 € × Crewgröße × Gebührenfaktor pro Nacht.
 - Allgemeine Anfragen pro Tag: `7 + 3,5×Hubs + 1,6×Jets` (max. 55), 18 % Lückenfüller, dazu rund 2,5 Stammkunden-Anfragen am Tag.
-- Ziel laut `tools/simulation.js`: Ein Bot, der knapp unter Marktpreis anbietet, verdient mit einem oder zwei Jets im Schnitt etwa 20.000–50.000 € im Monat, mit Ausreißern durch Ausfälle. Deutlich mehr heißt: zu leicht.
+- Ziel laut `tools/simulation.js`: Ein Bot, der knapp unter Marktpreis anbietet, verdient mit einem oder zwei Jets im Schnitt etwa 20.000–50.000 € im Monat, mit Ausreißern durch Ausfälle. Deutlich mehr heißt: zu leicht. Spielmodus: etwa das Doppelte.
 - Zeit: 1× = 1 Spielstunde in 15 s.
 
 ## Testen
@@ -79,7 +80,7 @@ Alles steckt in `index.html` (CSS + ein `<script>`-Block). Die Abschnitte im Scr
 python3 -m http.server 8765   # im Repo-Ordner
 ```
 
-Balance prüfen: `node tools/simulation.js` (braucht `puppeteer-core` und Chrome, Details im Skriptkopf).
+Balance prüfen: `node tools/simulation.js` (Spielmodus: `--modus spiel`) (braucht `puppeteer-core` und Chrome, Details im Skriptkopf).
 
 Dazu mit Headless-Chrome (puppeteer-core) testen. `window.__jet` gibt Zugriff auf `S`, `advance`, `plan`, `sendQuote`, `draw` und `ui`.
 Bewährt hat sich ein Bot, der über mehrere Spielmonate Angebote abgibt. Dabei prüfen:
@@ -106,10 +107,10 @@ Bewährt hat sich ein Bot, der über mehrere Spielmonate Angebote abgibt. Dabei 
 
 ## Fahrplan
 
-- **v0.18:** Balance-Durchgang. Test-Bot wie ein echter Spieler (Checks in ruhige Tage, Ersatzjets, Rückflug sinnvoll, keine Aufträge mit teurem Leerflug), dann Ausfälle, Checkkosten, Crew-Kosten und Nachfrage justieren.
+- **v0.19:** Balance-Durchgang (beide Modi, `node tools/simulation.js --modus spiel`). Test-Bot wie ein echter Spieler (Checks in ruhige Tage, Ersatzjets, Rückflug sinnvoll, keine Aufträge mit teurem Leerflug), dann Ausfälle, Checkkosten, Crew-Kosten und Nachfrage justieren.
 - **Ideen (von David gewünscht):** Spezialflughäfen (Courchevel, London City, Lugano, Samedan: nur mit geschulten Piloten/passenden Jets, höhere Preise), Kabine aufwerten (WLAN/Sitze/Bett, Standzeit in der Werft, besserer Preis und Ruf bei VIPs), Jahresabschluss (Steuern, Bilanz, Ranking „Bester Charterbetreiber“, Meilensteine).
 - **Vielleicht später:** Treibstoff-Absicherung, Nachtflugverbote und Slots. **Vorerst nicht:** Jet Cards, Owner-Management.
 - **B2:** Disponent mit Regeln (Mindestmarge, max. Leerflug, Aufschlag, Ad-hoc, Stammkunden zuerst); Grundsatz aus Flaggschiff: Automatisierung nur mit angestelltem Personal, jede Effizienz-Regel hat auch einen Nachteil. Dazu Kundenbeschwerden, Konjunktur, Fachmagazin-Bewertungen.
-- **Später:** PWA fürs iPhone (App-Icon nötig), drei Speicherplätze, Schwierigkeitsgrade, Code in `js/` und `css/` aufteilen.
+- **Später:** PWA fürs iPhone (App-Icon nötig), Code in `js/` und `css/` aufteilen.
 - **Phase 2:** AOC/CAMO (Crews und Wartung sind seit v0.12/v0.13 drin).
 - **Phase 3/4:** Feinschliff, Meilensteine, Balancing.

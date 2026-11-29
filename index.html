@@ -166,10 +166,13 @@ td.r,th.r{text-align:right}
 .toast{background:var(--p2);border:1px solid var(--gold2);border-radius:10px;padding:9px 13px;font-size:14px;animation:tin .25s ease-out}
 @keyframes tin{from{opacity:0;transform:translateY(8px)}}
 @media (prefers-reduced-motion:reduce){.toast{animation:none}}
-#start{position:fixed;inset:0;z-index:40;background:#0a1221 url(img/startscreen.webp) center/cover;display:flex;align-items:center;padding:16px max(5vw,16px);overflow-y:auto}
+#start{position:fixed;inset:0;z-index:40;background:#0a1221 url(img/startscreen.webp) center/cover;display:flex;align-items:flex-start;padding:16px max(5vw,16px);overflow-y:auto}
 #start::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,14,27,.94) 0%,rgba(8,14,27,.78) 45%,rgba(8,14,27,.15) 100%)}
-#start .f{position:relative;max-width:560px;display:flex;flex-direction:column;gap:12px}
+#start .f{position:relative;max-width:560px;margin:auto 0;padding:12px 0;display:flex;flex-direction:column;gap:12px}
 #start p{color:#d9d2c3;margin:0}
+.slot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid var(--line)}.slot:first-of-type{border-top:0}
+.sm{display:grid;grid-template-columns:1fr 1fr;gap:8px}.sm button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px;padding:8px 10px;background:rgba(12,21,40,.85);border:1px solid var(--line);color:var(--ink)}.sm button.on{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}.sm span{font-size:13px;color:var(--mut);font-weight:400}
+@media (max-width:600px){.sm{grid-template-columns:1fr}.slot{flex-wrap:wrap}}
 .sj{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.sj button{display:flex;flex-direction:column;align-items:stretch;text-align:left;padding:8px;gap:2px;background:rgba(12,21,40,.85);border:1px solid var(--line);color:var(--ink);font-weight:400;font-size:12px;line-height:1.3;min-height:0}.sj button.on{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}.sj img{width:100%;aspect-ratio:16/9;object-fit:contain}.sj b{font-size:14px;color:var(--gold)}.sj .g{color:var(--good)}.sj .r{color:var(--bad)}
 @media (max-width:600px){.sj{grid-template-columns:1fr}.sj button{display:grid;grid-template-columns:110px 1fr;column-gap:8px}.sj img{grid-row:span 6}}
 #start label{font-size:14px;color:var(--mut);display:flex;flex-direction:column;gap:4px}
@@ -196,7 +199,9 @@ td.r,th.r{text-align:right}
     <label>Firmenname<span class="row" style="gap:6px;flex-wrap:nowrap"><input id="sName" maxlength="40" value="" style="flex:1;min-width:0"><button type="button" id="sDice" title="Zufälliger Name" aria-label="Zufälliger Name" style="min-width:48px">🎲</button></span></label>
     <label>Heimatbasis<select id="sBase"></select></label>
     <div><div class="mut" style="font-size:14px;margin-bottom:6px">Dein erster Jet</div><div id="sJets" class="sj"></div></div>
-    <p class="mut" style="font-size:14px">Jet plus Betriebskapital ergeben zusammen rund 3 Mio. €. Kreditrahmen bei der Hausbank.</p>
+    <p class="mut" style="font-size:14px">Jet plus Betriebskapital ergeben zusammen rund 3 Mio. € (Spielmodus: 5 Mio. €). Kreditrahmen bei der Hausbank.</p>
+    <div><div class="mut" style="font-size:14px;margin-bottom:6px">Spielmodus <span style="font-size:13px">(gilt für diesen Spielstand und lässt sich später nicht ändern)</span></div><div id="sMode" class="sm"><button type="button" data-m="real" class="on"><b>Realistisch</b><span>Echte Kosten, Geld verdienen dauert. Für lange Partien.</span></button><button type="button" data-m="game"><b>Spiel</b><span>Gleiche Preise, aber weniger Fixkosten, mehr Anfragen, seltener Ausfälle und 5 Mio. € Startkapital. Etwa doppelter Gewinn.</span></button></div></div>
+    <label>Speicherplatz<select id="sSlot"></select></label>
     <label style="flex-direction:row;align-items:center;gap:8px;color:var(--ink)"><input type="checkbox" id="sTut" checked style="min-height:0;width:18px;height:18px">Mit Tutorial starten</label>
     <button class="pri" id="sGo">Unternehmen gründen</button>
   </div>
@@ -347,7 +352,10 @@ function regFor(f){const p=f.mtow>20?'D-A':f.mtow>14?'D-B':f.mtow>5.7?'D-C':'D-I
 const NEWCUR=()=>({ovh:0,won:0,pok:0,plate:0,free:0,rev:0,fuel:0,maint:0,fees:0,crewx:0,cat:0,crew:0,hangar:0,ins:0,hub:0,lease:0,int:0,dep:0,sale:0,sub:0,storno:0,extra:0,flights:0,bh:0});
 const PL=[['rev','Charterumsatz',1],['elrev','Empty-Leg-Umsatz',1],['sale','Verkaufsergebnis',1],['fuel','Treibstoff',-1],['maint','Wartung und Reparaturen',-1],['fees','Gebühren (Landung, Handling, Flugsicherung)',-1],['crewx','Crew-Spesen',-1],['hotel','Crew-Übernachtungen außerhalb der Basis',-1],['cat','Catering',-1],['extra','Sonderwünsche',-1],['sub','Subcharter',-1],['storno','Stornokosten',-1],['crew','Crew-Gehälter',-1],['free','Freelance-Crew (fehlende oder ausgelastete Crew)',-1],['train','Schulungen (Type Ratings)',-1],['hire','Einstellungen und Abfindungen',-1],['ovh','Betriebsgemeinkosten (Ops, CAMO, Verwaltung, Training)',-1],['hangar','Hangar',-1],['ins','Versicherung',-1],['hub','Hubs',-1],['lease','Leasing',-1],['int','Zinsen',-1],['dep','Abschreibung',-1]];
 const result=c=>PL.reduce((s,[k,,sg])=>s+sg*(c[k]||0),0);
-const fixedMonthly=j=>{const f=FX[j.f];return C_CREW[f.cls]+C_HANGAR[f.cls]*APX[j.home].fee+(j.own==='kauf'?jetVal(j)*.0075/12+600*(f.cls+1):j.rate)};
+// Spielmodus (einmal beim Start gewählt, danach fest): Marktpreise gleich, Spiel = weniger Fixkosten, mehr Nachfrage, seltener Ausfälle
+const MODE={real:{n:'Realistisch',fix:1,req:1,bud:1,aog:1,cap:3e6},game:{n:'Spiel',fix:.6,req:1.3,bud:1.06,aog:.5,cap:5e6}};
+const gm=k=>MODE[(S&&S.mode)||'real'][k];
+const fixedMonthly=j=>{const f=FX[j.f];return C_CREW[f.cls]+(C_HANGAR[f.cls]*APX[j.home].fee+(j.own==='kauf'?jetVal(j)*.0075/12+600*(f.cls+1):0))*gm('fix')+(j.own==='kauf'?0:j.rate)};
 
 const STARTERS=[
   {f:'phenom-100',v:0,year:2011,hours:3300,cond:3,pro:'günstig, am meisten Kapital übrig',con:'kürzeste Reichweite'},
@@ -356,18 +364,18 @@ const STARTERS=[
 const NM1=['Aurelia','Northgate','Silverline','Skyward','Meridian','Altair','Crestview','Bluehaven','Sterling','Vantage','Orion','Highmark','Solaris','Windrose','Ivory','Halcyon','Avalon','Summit','Regent','Polaris','Aquila','Cirrus','Monarch','Kestrel'];
 const NM2=['Aviation','Air Charter','Jets','Executive','Private Jets','Air','Aero','Flight Services','Jet Charter','Airways','Business Aviation','Skies'];
 const randName=()=>{let n;do n=pick(NM1)+' '+pick(NM2);while(RIVALS.some(r=>r.name===n));return n};
-function newGame(name,home,st){st=st||STARTERS[0];
-  S={v:9,hubX:{},crew:[],pool:[],news:[],pq:[],rep:50,qh:[],mk:40,ap:false,name,t:0,cash:0,loan:0,hubs:[home],home,jets:[],orders:[],reqs:[],quotes:[],notes:[],book:{},market:[],log:[],hist:[],pl:[],cur:NEWCUR(),nid:1,neg:0,over:false,month:0,fuelIdx:1,strike:null};
+function newGame(name,home,st,mode){st=st||STARTERS[0];
+  S={v:10,mode:MODE[mode]?mode:'real',hubX:{},crew:[],pool:[],news:[],pq:[],rep:50,qh:[],mk:40,ap:false,name,t:0,cash:0,loan:0,hubs:[home],home,jets:[],orders:[],reqs:[],quotes:[],notes:[],book:{},market:[],log:[],hist:[],pl:[],cur:NEWCUR(),nid:1,neg:0,over:false,month:0,fuelIdx:1,strike:null};
   const j={id:S.nid++,f:st.f,v:st.v,year:st.year,hours:st.hours,cond:st.cond,own:'kauf',home,loc:home,legs:[],ready:0};
   j.reg=regFor(FX[j.f]);j.bv=jetVal(j);S.jets.push(j);S.crew=crewForJet(j);poolTick();j.mh=ri(20,120);j.lastC=-ri(2,9)*730;j.wear=72;
-  S.cash=Math.round(3e6-j.bv);initRivals();initCust();news('markt','Neuer Betreiber am Markt',name+' startet in '+APX[home].city+' mit einem '+FX[j.f].vars[j.v].n+'. Die Konkurrenz: '+RIVALS.map(r=>r.name).join(', ')+'.');
+  S.cash=Math.round(gm('cap')-j.bv);initRivals();initCust();news('markt','Neuer Betreiber am Markt',name+' startet in '+APX[home].city+' mit einem '+FX[j.f].vars[j.v].n+'. Die Konkurrenz: '+RIVALS.map(r=>r.name).join(', ')+'.');
   for(let i=0;i<22;i++)S.market.push(genListing());
   for(let i=0;i<14;i++){const r=genReq(i<4);if(r)S.reqs.push(r)}
   S.hist.push([0,S.cash]);
   log('Unternehmen gegründet. Heimatbasis '+apL(home)+', erster Jet '+j.reg+' (Phenom 100).');
 }
 function migrate(o){S=o;o.qh=o.qh||[];(o.jets||[]).forEach(j=>{j.legs=(j.legs||[]).filter(l=>!l.opt);j.legs.forEach(l=>{if(l.k!=='ferry'&&!l.jid)l.jid=l.rid?'R'+l.rid:'X'+Math.random().toString(36).slice(2)})});o.quotes=(o.quotes||[]).map(q=>({...q,legs:q.legs||[]}));o.mk=o.mk??40;o.notes=o.notes||[];o.book=o.book||{};o.fuelIdx=o.fuelIdx||1;o.strike=o.strike||null;o.cur={...NEWCUR(),...o.cur};
-  o.reqs=(o.reqs||[]).map(r=>r.mkt?r:{...r,mkt:r.budget,bud:r.budget*rf(.95,1.15),comp:Math.random()<.8?r.budget*rf(.86,1.08):null,adhoc:false,exp:Math.max(r.exp,o.t+6)});o.reqs.forEach(r=>{if(r.sb===undefined){r.sb=!!r.rt;r.sbFee=r.rt?r.stay*SBDAY[r.cls||0]:0;r.kind='w'}});o.fuelIdx=o.fuelIdx||1;(o.jets||[]).forEach(j=>{const rb=rebuild(j);if(rb.ok)j.legs=rb.legs});if(!o.rivals){initRivals();initCust();o.news=[];o.pq=[];o.rep=50;news('markt','Neue Konkurrenz im Markt','Ab sofort konkurrieren '+RIVALS.map(r=>r.name).join(', ')+' um dieselben Kunden. Dazu kommen 20 Stammkunden.')}o.v=5;if(!o.hubX){o.hubX={};(o.hubs||[]).forEach(h=>{const n=(o.jets||[]).filter(j=>j.home===h).length;o.hubX[h]={sz:n<=2?0:n<=5?1:2,lounge:0}})}if(!o.crew){o.crew=[];(o.jets||[]).forEach(j=>{o.crew.push(...crewForJet(j))});o.pool=[];poolTick()}(o.jets||[]).forEach(j=>{if(j.mh==null){j.mh=ri(0,150);j.lastC=(o.t||0)-ri(1,10)*730;j.wear=60+(j.cond||3)*6}});(o.orders||[]).forEach(x=>{const lim=Math.floor(((o.t||0)+LEAD_W[FX[x.f].cls]*168)/24)*24+12;if(x.at>lim)x.at=lim});o.v=9;return o}
+  o.reqs=(o.reqs||[]).map(r=>r.mkt?r:{...r,mkt:r.budget,bud:r.budget*rf(.95,1.15),comp:Math.random()<.8?r.budget*rf(.86,1.08):null,adhoc:false,exp:Math.max(r.exp,o.t+6)});o.reqs.forEach(r=>{if(r.sb===undefined){r.sb=!!r.rt;r.sbFee=r.rt?r.stay*SBDAY[r.cls||0]:0;r.kind='w'}});o.fuelIdx=o.fuelIdx||1;(o.jets||[]).forEach(j=>{const rb=rebuild(j);if(rb.ok)j.legs=rb.legs});if(!o.rivals){initRivals();initCust();o.news=[];o.pq=[];o.rep=50;news('markt','Neue Konkurrenz im Markt','Ab sofort konkurrieren '+RIVALS.map(r=>r.name).join(', ')+' um dieselben Kunden. Dazu kommen 20 Stammkunden.')}o.v=5;if(!o.hubX){o.hubX={};(o.hubs||[]).forEach(h=>{const n=(o.jets||[]).filter(j=>j.home===h).length;o.hubX[h]={sz:n<=2?0:n<=5?1:2,lounge:0}})}if(!o.crew){o.crew=[];(o.jets||[]).forEach(j=>{o.crew.push(...crewForJet(j))});o.pool=[];poolTick()}(o.jets||[]).forEach(j=>{if(j.mh==null){j.mh=ri(0,150);j.lastC=(o.t||0)-ri(1,10)*730;j.wear=60+(j.cond||3)*6}});(o.orders||[]).forEach(x=>{const lim=Math.floor(((o.t||0)+LEAD_W[FX[x.f].cls]*168)/24)*24+12;if(x.at>lim)x.at=lim});o.mode=MODE[o.mode]?o.mode:'real';o.v=10;return o}
 function log(m){S.log.unshift([S.t,m]);if(S.log.length>80)S.log.length=80}
 
 /* ================= KOSTEN & PLANUNG ================= */
@@ -470,12 +478,12 @@ function genReq(early,ov){
   const vt={a:rf(1,3),s:rf(4,12),w:rf(12,36),l:rf(24,48)}[kind];
   const exp=Math.min(dep-(adhoc?1.5:6),t+vt);
   const intro=ov.cust==null&&!adhoc&&t<2160&&Math.random()<.14*(1-t/2160)+.04&&S.hubs.some(h=>dist(h,from)<400);
-  return {id:S.nid++,from,to,d,pax,rt,stay,sb,sbFee,client:cn,minCls,cls:bc,dep,mkt,bud:mkt*rf(cl[0],cl[1])*(intro?1.05:1)*(adhoc?1.08:1)*(loungeAt(from)?1.05:1),cust:ov.cust,adhoc,kind,gap,exp,t0:t,direct:intro?1:undefined,intro:intro||undefined};
+  return {id:S.nid++,from,to,d,pax,rt,stay,sb,sbFee,client:cn,minCls,cls:bc,dep,mkt,bud:mkt*rf(cl[0],cl[1])*gm('bud')*(intro?1.05:1)*(adhoc?1.08:1)*(loungeAt(from)?1.05:1),cust:ov.cust,adhoc,kind,gap,exp,t0:t,direct:intro?1:undefined,intro:intro||undefined};
 }
 
 /* ================= WETTBEWERB & KUNDEN ================= */
-const VERSION='0.17.1',FREE_DAY=1400;
-const overhead=()=>10000+4500*S.jets.length+2500*(S.crew||[]).length;
+const VERSION='0.18',FREE_DAY=1400;
+const overhead=()=>(10000+4500*S.jets.length+2500*(S.crew||[]).length)*gm('fix');
 const RIVALS=[
   {id:'alp',name:'Alpenglanz Aviation',base:'LSZH',price:1.05,qual:78,punct:.95,cls:[2,3,4],start:['praetor-500','challenger-350','falcon-2000'],txt:'Premium, teuer, sehr pünktlich'},
   {id:'jw',name:'Jetwise',base:'EDDB',price:.93,qual:48,punct:.82,cls:[0,1],start:['phenom-100','citation-m2','phenom-300','citation-cj3'],txt:'Billiganbieter, unterbietet oft'},
@@ -621,7 +629,7 @@ const LOUNGE={cost:250000,rent:6000},HOTEL=190,OUT_FEE=2500;
 const hx=h=>{S.hubX=S.hubX||{};return S.hubX[h]||(S.hubX[h]={sz:0,lounge:0})};
 const hubJets=h=>S.jets.filter(j=>j.home===h).sort((a,b)=>a.id-b.id);
 const isOut=j=>{const L=hubJets(j.home);return L.indexOf(j)>=HUB_SZ[hx(j.home).sz].slots};
-function hubMonthly(){return S.hubs.reduce((a,h)=>{const x=hx(h),f=APX[h].fee,out=Math.max(0,hubJets(h).length-HUB_SZ[x.sz].slots);return a+9000*f*HUB_SZ[x.sz].rent+(x.lounge?LOUNGE.rent*f:0)+(x.mro?MRO_HANGAR.rent*f:0)+out*OUT_FEE*f},0)}
+function hubMonthly(){return S.hubs.reduce((a,h)=>{const x=hx(h),f=APX[h].fee,out=Math.max(0,hubJets(h).length-HUB_SZ[x.sz].slots);return a+(9000*f*HUB_SZ[x.sz].rent+(x.lounge?LOUNGE.rent*f:0)+(x.mro?MRO_HANGAR.rent*f:0)+out*OUT_FEE*f)*gm('fix')},0)}
 const nearHub=(i,km)=>S.hubs.find(h=>dist(h,i)<(km||100));
 const loungeAt=i=>S.hubs.some(h=>dist(h,i)<30&&hx(h).lounge);
 const hotelNight=(j,loc)=>C_CREWN[FX[j.f].cls]*HOTEL*APX[loc].fee;
@@ -682,7 +690,7 @@ function crewMonth(c){let free=0;
   for(const j of S.jets){const cls=FX[j.f].cls,dd=(j.dd||[]).length,cap=crewCap(j),xd=Math.max(0,dd-cap);if(xd){const k=xd*C_CREWN[cls]*FREE_DAY;free+=k;log(j.reg+': '+dd+' Einsatztage, eigene Crew reicht für '+cap+', '+xd+' Tage Freelance ('+eur(k)+').')}
     const P=Math.max(1,ratedP(j).length),per=dd*needP(cls)/P;for(const m of crewOf(j)){m.sat=clamp(m.sat+(per>15?-8:per>12?-3:per<6?-1:2),0,100);m.hrs+=Math.round(dd*3*needP(cls)/P)}j.dd=[]}
   for(const m of S.crew){if(m.st==='aktiv'&&!m.jet)m.sat=clamp(m.sat-1,0,100)}
-  c.crew+=S.crew.reduce((a,m)=>a+m.sal,0)+(S.staff&&S.staff.sales?SALES_SAL:0);c.free=(c.free||0)+free;
+  c.crew+=(S.crew.reduce((a,m)=>a+m.sal,0)+(S.staff&&S.staff.sales?SALES_SAL:0))*gm('fix');c.free=(c.free||0)+free;
   for(const m of S.crew.slice()){if(m.sat<25&&Math.random()<.35){S.crew=S.crew.filter(x=>x!==m);log(m.name+' ('+ROLE[m.role]+') hat gekündigt.');addNote({type:'info',title:m.name+' hat gekündigt',text:'Zu viele Einsätze, zu wenig Erholung: '+m.name+' verlässt '+S.name+'. Schau im Bereich Crew nach Ersatz.'})}}
   poolTick()}
 function crewTick(){for(const m of S.crew||[]){if(m.st==='training'&&m.trUntil<=S.t){m.st='aktiv';m.tr.push(m.trFam);m.sat=clamp(m.sat+(m.trK==='diff'?1:5),0,100);const kn=trKN[m.trK||'full'];log(m.name+' hat '+(m.trK==='diff'?'die Unterschiedsschulung':m.trK==='rel'?'die Umschulung':'das Type Rating')+' für '+FX[m.trFam].vars[0].n+' abgeschlossen.');toast(m.name+': '+kn+' abgeschlossen');delete m.trK;const nc=Math.max(...m.tr.map(f=>FX[f].cls));m.sal=Math.max(m.sal,salFor(m.role,nc,m.sk));delete m.trFam}}}
@@ -744,7 +752,7 @@ function finishLeg(j,l){
   if(l.k==='ferry'&&l.rev){S.cur.elrev=(S.cur.elrev||0)+l.rev}
   if(l.k==='charter'){S.cur.flights++;const b=S.book[l.rid];const late=l.arr0!=null&&l.arr-l.arr0>1;if(late){S.cur.plate=(S.cur.plate||0)+1;if(b)b.late=1}else S.cur.pok=(S.cur.pok||0)+1;
     if(l.rev){S.cur.rev+=l.rev;if(b&&b.r.cust!=null){const C=S.cust[b.r.cust];C.flights++;C.rev+=b.price;C.last=S.t;custRep(C.id,b.late?-6*C.pn:3+(C.pn>1.2?1:0),'Verspätungen')}delete S.book[l.rid]}}
-  if(fl){const nx=j.legs[0];if(!(nx&&nx.jid&&nx.jid===l.jid)){const age=yr(S.t)-j.year;const mo=D(S.t).getUTCMonth(),p=.011*mxMult(j)*(1+Math.max(0,age-10)*.03)*((mo<2||mo===11)&&isOut(j)?1.25:1);if(Math.random()<p)aog(j)}}
+  if(fl){const nx=j.legs[0];if(!(nx&&nx.jid&&nx.jid===l.jid)){const age=yr(S.t)-j.year;const mo=D(S.t).getUTCMonth(),p=.011*mxMult(j)*(1+Math.max(0,age-10)*.03)*((mo<2||mo===11)&&isOut(j)?1.25:1)*gm('aog');if(Math.random()<p)aog(j)}}
 }
 function aog(j){
   const f=FX[j.f],nh=S.hubs.reduce((a,h)=>Math.min(a,dist(h,j.loc)),1e9),own=S.hubs.some(h=>h===j.loc&&hx(h).mro),days=Math.max(1,ri(1,4)+(nh>300?1:0)+(nh>1500?1:0)-(own?1:0)),cost=Math.round(rf(6e3,25e3)*(1+f.cls*.6)*(nh>300?1.15:1));
@@ -813,8 +821,8 @@ function curMonth(t){const d=D(t);return d.getUTCFullYear()*12+d.getUTCMonth()}
 function closeMonth(){
   const c=S.cur;
   for(const j of S.jets){const f=FX[j.f];const hf=APX[j.home].fee;
-    c.hangar+=C_HANGAR[f.cls]*hf;
-    if(j.own==='kauf'){const v=jetVal(j);c.ins+=v*.0075/12+600*(f.cls+1);c.dep+=Math.max(0,j.bv-v);j.bv=v}else{c.lease+=j.rate}}
+    c.hangar+=C_HANGAR[f.cls]*hf*gm('fix');
+    if(j.own==='kauf'){const v=jetVal(j);c.ins+=(v*.0075/12+600*(f.cls+1))*gm('fix');c.dep+=Math.max(0,j.bv-v);j.bv=v}else{c.lease+=j.rate}}
   crewMonth(c);
   c.hub+=hubMonthly();
   c.ovh=overhead();
@@ -828,7 +836,7 @@ function closeMonth(){
   const old=S.fuelIdx;S.fuelIdx=Math.min(1.4,Math.max(.75,S.fuelIdx*rf(.93,1.08)));const ch=(S.fuelIdx/old-1)*100;
   if(Math.abs(ch)>2){const tx='Kerosinpreis '+(ch>0?'steigt':'fällt')+' um '+Math.abs(ch).toFixed(1).replace('.',',')+' % auf '+(FUEL*S.fuelIdx).toFixed(2).replace('.',',')+' €/kg.';log(tx);news('markt',tx,ch>0?'Die Betreiber kalkulieren neu, Margen werden enger.':'Gute Nachricht für alle Betreiber: Flugstunden werden billiger.')}
 }
-const reqTarget=()=>Math.min(55,7+3.5*S.hubs.length+1.6*S.jets.length);
+const reqTarget=()=>Math.min(55,7+3.5*S.hubs.length+1.6*S.jets.length)*gm('req');
 function hourTick(){
   const h=D(S.t).getUTCHours(),w=h>=7&&h<=21?1.5:.35;const lam=reqTarget()*w/25.65;let n=Math.floor(lam)+(Math.random()<lam%1?1:0);
   const open=S.reqs.filter(r=>!r.q).length;if(open>reqTarget()*1.3)n=0;
@@ -1024,14 +1032,15 @@ const ACT={
   exp:()=>{const t=JSON.stringify(S);modal('<div class="in"><h2>Spielstand exportieren</h2><p class="mut">Kopiere den Text und bewahre ihn auf. Über „Importieren“ lädst du ihn wieder.</p><textarea id="expT" rows="6" style="width:100%" readonly>'+esc(t)+'</textarea><div class="row" style="margin-top:10px"><button class="pri" data-a="copy">Kopieren</button><button data-a="close">Schließen</button></div></div>')},
   copy:()=>{const t=$('#expT');navigator.clipboard.writeText(t.value).then(()=>toast('Kopiert'),()=>{t.select();toast('Bitte manuell kopieren')})},
   imp:()=>modal('<div class="in"><h2>Spielstand importieren</h2><textarea id="impT" rows="6" style="width:100%" placeholder="Exportierten Spielstand hier einfügen"></textarea><div class="row" style="margin-top:10px"><button class="pri" data-a="impok">Laden</button><button data-a="close">Abbrechen</button></div></div>'),
-  impok:()=>{try{const o=JSON.parse($('#impT').value);if(!o||!o.jets)throw 0;S=migrate(o);closeModal();$('#start').style.display='none';draw(1);toast('Spielstand geladen')}catch(e){toast('Das ist kein gültiger Spielstand')}},
-  neu:()=>modal('<div class="in"><h2>Neues Spiel starten?</h2><p>Der aktuelle Stand geht verloren, wenn du ihn nicht vorher exportierst.</p><div class="row"><button class="pri" data-a="neuok">Neu starten</button><button data-a="close">Abbrechen</button></div></div>'),
-  neuok:()=>{closeModal();speed(0);S=null;topName=null;showStart()},
+  impok:()=>{try{const o=JSON.parse($('#impT').value);if(!o||!o.jets)throw 0;S=migrate(o);closeModal();$('#start').style.display='none';draw(1);save(true);toast('Spielstand in Platz '+slot+' geladen')}catch(e){toast('Das ist kein gültiger Spielstand')}},
+  neu:()=>modal('<div class="in"><h2>Neues Spiel starten?</h2><p>Dein aktueller Spielstand wird gespeichert und bleibt in Platz '+slot+'. Den neuen Platz wählst du auf dem Startbildschirm.</p><div class="row"><button class="pri" data-a="neuok">Neu starten</button><button data-a="close">Abbrechen</button></div></div>'),
+  neuok:()=>{closeModal();speed(0);if(S&&!S.over)save(true);S=null;topName=null;loadLocal();showStart()},
   close:()=>closeModal(),
   closecalc:()=>closeCalc(),
   sidefold:()=>{const el=$('#side');if(!el)return;el.classList.toggle('fold');$('#sFold').textContent=el.classList.contains('fold')?'Kalkulator zeigen':'Plan ansehen'},
   incdispo:()=>{closeModal();ui.tab='dispo';draw(1)},
-  resume:()=>{if(!saved)return;S=migrate(saved);sndInit();$('#start').style.display='none';speed(1);draw(1)}
+  sdel:(d,b)=>{const i=+d.s;if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Wirklich löschen?';b.classList.add('pri');return}try{localStorage.removeItem(skey(i))}catch(e){}saves[i]=null;if(db&&uid)db.doc(dbKey(i)).set({json:'null',at:Date.now()}).catch(()=>{});savedInfo();toast('Platz '+i+' gelöscht')},
+  resume:d=>{const i=+d.s||1,o=saves[i];if(!o)return;slot=i;S=migrate(JSON.parse(JSON.stringify(o)));sndInit();$('#start').style.display='none';speed(1);draw(1)}
 };
 function deliveryAt(f,v){const t0=S.t+LEAD_W[f.cls]*168;const min=Math.max(0,(Date.UTC(v.from,3,1)-BASE)/3.6e6);return Math.floor(Math.max(t0,min)/24)*24+12}
 
@@ -1240,7 +1249,7 @@ V.mx=()=>{const cards=S.jets.map(j=>{const st=mxState(j),cls=FX[j.f].cls,pa=mxPl
   '<div class="panel"><h3>Werften</h3><p class="mut" style="font-size:14px">'+(own.length?'Eigener Wartungshangar in '+own.map(h=>esc(APX[h].city)).join(', ')+': Checks 30 % günstiger, Ausfälle dort schneller repariert. ':'Noch kein eigener Wartungshangar. Du kannst ihn im Bereich Hubs bauen. ')+'Externe Betriebe: '+MRO.map(i=>esc(APX[i].city)).join(', ')+'.</p></div></div>'};
 V.set=()=>{const so=S.qmode||'m',ha=S.homeAsk||'ask';
   return '<div class="band" style="background-image:url(img/ops-center.webp)"><div><h1>Einstellungen</h1><p>Spielstand, Ton und Bedienung.</p></div></div><div class="wrap"><div class="grid">'+
-  '<div class="panel" style="margin:0"><h3>Spielstand</h3><p class="mut" style="font-size:14px">Wird automatisch jede Spielwoche gespeichert'+(db?' (in deinem Konto)':' (in diesem Browser)')+'.'+(ui.lastSave?' Zuletzt gespeichert: '+ui.lastSave+'.':'')+'</p><div class="row" style="gap:6px"><button class="pri" data-a="save">Jetzt speichern</button><button data-a="exp">Exportieren</button><button data-a="imp">Importieren</button><button data-a="neu">Neues Spiel</button></div></div>'+
+  '<div class="panel" style="margin:0"><h3>Spielstand</h3><p style="font-size:14px;margin:0 0 6px">Platz '+slot+' · Modus '+modeTag(S.mode)+' <span class="mut">(fest)</span></p><p class="mut" style="font-size:14px">Wird automatisch jede Spielwoche gespeichert'+(db?' (in deinem Konto)':' (in diesem Browser)')+'.'+(ui.lastSave?' Zuletzt gespeichert: '+ui.lastSave+'.':'')+'</p><div class="row" style="gap:6px"><button class="pri" data-a="save">Jetzt speichern</button><button data-a="exp">Exportieren</button><button data-a="imp">Importieren</button><button data-a="neu">Spielstände / Neues Spiel</button></div></div>'+
   '<div class="panel" style="margin:0"><h3>Ton</h3><div class="row" style="gap:10px"><button data-a="snd" class="'+(SND.on?'pri':'')+'">'+(SND.on?'Ton an':'Ton aus')+'</button><label class="row mut" style="gap:6px">Lautstärke<input type="range" id="sV" data-c="vol" min="0" max="100" value="'+Math.round(SND.vol*100)+'" style="width:160px;min-height:0;padding:0;accent-color:var(--gold)"></label></div></div>'+
   '<div class="panel" style="margin:0"><h3>Dispo</h3><div style="display:grid;gap:10px;font-size:14px">'+
    '<label class="row" style="gap:8px">Schnellangebot<select data-c="qmode"><option value="m" '+(so==='m'?'selected':'')+'>% vom Marktwert</option><option value="k" '+(so==='k'?'selected':'')+'>% auf Vollkosten</option></select><input type="number" data-c="qval" value="'+(so==='m'?(S.qm??100):(S.mk??40))+'" style="width:80px"></label>'+
@@ -1289,14 +1298,18 @@ function toast(m){const T=$('#toasts');while(T.children.length>=3)T.firstChild.r
 function showOver(){modal('<div class="in"><h2>Insolvenz</h2><p>Das Konto war zu lange im Minus. '+esc(S.name)+' musste Insolvenz anmelden.</p><p class="mut">Gespielt bis '+fD(S.t)+' mit '+S.jets.length+' Jets.</p><div class="row"><button class="pri" data-a="neuok">Neu starten</button></div></div>')}
 
 /* ================= SPEICHERN ================= */
-let db=null,uid=null,saved=null;
-async function save(auto){if(!S)return;const txt=JSON.stringify(S);try{localStorage.setItem('jetsim-save',txt);ui.lastSave=fDT(S.t)+' (Spielzeit)'}catch(e){}
-  if(db&&uid){try{await db.doc('data/users/'+uid+'/save').set({json:txt,at:Date.now(),date:fD(S.t),name:S.name})}catch(e){if(!auto)toast('Speichern im Konto fehlgeschlagen, lokal gesichert')}}
+let db=null,uid=null,slot=1,saves={};
+const SLOTS=3,skey=i=>i===1?'jetsim-save':'jetsim-save-'+i,dbKey=i=>'data/users/'+uid+'/save'+(i===1?'':i);
+async function save(auto){if(!S)return;const txt=JSON.stringify(S);try{localStorage.setItem(skey(slot),txt);saves[slot]=S;ui.lastSave=fDT(S.t)+' (Spielzeit)'}catch(e){}
+  if(db&&uid){try{await db.doc(dbKey(slot)).set({json:txt,at:Date.now(),date:fD(S.t),name:S.name})}catch(e){if(!auto)toast('Speichern im Konto fehlgeschlagen, lokal gesichert')}}
   if(!auto)toast('Gespeichert')}
-function savedInfo(){const r=$('#resume');if(!saved){r.innerHTML='';return}r.innerHTML='<div class="panel" style="margin:0"><b>'+esc(saved.name)+'</b><br><span class="mut">Spielstand vom '+fD(saved.t)+' · '+saved.jets.length+' Jets · '+eur(saved.cash)+'</span><div class="row" style="margin-top:8px"><button class="pri" data-a="resume">Weiterspielen</button></div></div><p class="mut" style="font-size:14px;margin-top:4px">Oder neu gründen:</p>'}
-function loadLocal(){try{const t=localStorage.getItem('jetsim-save');if(t)saved=JSON.parse(t)}catch(e){}}
+const modeTag=m=>'<span class="tag'+(m==='game'?'':' g')+'">'+MODE[m||'real'].n+'</span>';
+function savedInfo(){const r=$('#resume');const any=Object.values(saves).some(Boolean);
+  r.innerHTML='<div class="panel" style="margin:0"><h3 style="margin:0 0 6px">Spielstände</h3>'+[1,2,3].map(i=>{const o=saves[i];return '<div class="slot"><div><span class="mut" style="font-size:13px">Platz '+i+'</span><br>'+(o?'<b>'+esc(o.name)+'</b> '+modeTag(o.mode)+'<br><span class="mut" style="font-size:13px">'+fD(o.t)+' · '+(o.jets||[]).length+' Jet'+((o.jets||[]).length===1?'':'s')+' · '+eur(o.cash)+'</span>':'<span class="mut">frei</span>')+'</div>'+(o?'<div class="row" style="gap:6px;flex-wrap:nowrap"><button class="pri" data-a="resume" data-s="'+i+'">Weiterspielen</button><button data-a="sdel" data-s="'+i+'" aria-label="Spielstand '+i+' löschen">Löschen</button></div>':'')+'</div>'}).join('')+'</div>'+(any?'<p class="mut" style="font-size:14px;margin-top:4px">Oder neu gründen:</p>':'');slotSel()}
+function slotSel(){const el=$('#sSlot');if(!el)return;const free=[1,2,3].find(i=>!saves[i]);el.innerHTML=[1,2,3].map(i=>'<option value="'+i+'">Platz '+i+(saves[i]?' – überschreibt „'+esc(saves[i].name)+'“':' – frei')+'</option>').join('');el.value=String(free||1)}
+function loadLocal(){for(let i=1;i<=SLOTS;i++){try{const t=localStorage.getItem(skey(i));saves[i]=t?JSON.parse(t):null}catch(e){saves[i]=null}}}
 async function connect(){try{const c=window.claude;if(!c||!c.use)return;db=await c.use('db');const u=await c.use('user');uid=u?await u.id():null;if(!db||!uid){db=null;return}
-  const sn=await db.doc('data/users/'+uid+'/save').get();if(sn.exists){const o=JSON.parse(sn.data().json);if(!saved||o.t>=saved.t)saved=o;if(!S)savedInfo()}}catch(e){db=null}}
+  for(let i=1;i<=SLOTS;i++){const sn=await db.doc(dbKey(i)).get();if(sn.exists){const o=JSON.parse(sn.data().json);if(o&&o.jets&&(!saves[i]||o.t>=saves[i].t))saves[i]=o}}if(!S)savedInfo()}catch(e){db=null}}
 
 /* ================= TON ================= */
 // Büro-Kulisse aus zwei Aufnahmen mit zufälligem Startpunkt und Überblendung, Flieger beim Abflug von der Heimatbasis
@@ -1361,12 +1374,13 @@ function tutTick(){if(!S||!S.tut||$('#start').style.display==='flex'){if(tutEl&&
 setInterval(tutTick,400);
 
 /* ================= START & SCHLEIFE ================= */
-function showStart(){$('#start').style.display='flex';$('#ver').textContent=VERSION;const sel=$('#sBase');const g={};AP.forEach(a=>{(g[a.cc]=g[a.cc]||[]).push(a)});
+function showStart(){$('#start').style.display='flex';$('#start').scrollTop=0;$('#ver').textContent=VERSION;const sel=$('#sBase');const g={};AP.forEach(a=>{(g[a.cc]=g[a.cc]||[]).push(a)});
   sel.innerHTML=Object.keys(g).map(cc=>'<optgroup label="'+CC[cc]+'">'+g[cc].map(a=>'<option value="'+a.icao+'" '+(a.icao==='EDFE'?'selected':'')+'>'+esc(a.city)+' – '+esc(a.name)+' ('+a.icao+', '+nf.format(a.rwy)+' m)</option>').join('')+'</optgroup>').join('');savedInfo();
   if(!$('#sName').value)$('#sName').value=randName();$('#sDice').onclick=()=>{$('#sName').value=randName()};ui.st=ui.st??0;sjDraw()}
 function sjDraw(){$('#sJets').innerHTML=STARTERS.map((x,i)=>{const f=FX[x.f],v=f.vars[x.v],val=valueOf(x.f,x.v,x.year,x.hours,x.cond,0);return '<button type="button" data-st="'+i+'" class="'+(ui.st===i?'on':'')+'"><img src="img/'+x.f+'.webp" alt=""><b>'+esc(v.n)+'</b><span>Baujahr '+x.year+' · '+nf.format(x.hours)+' h</span><span>'+f.pax+' Pax · '+km(v.rng)+' · '+f.spd+' km/h</span><span>Wert ca. '+eur(val)+'</span><span class="g">+ '+esc(x.pro)+'</span><span class="r">− '+esc(x.con)+'</span></button>'}).join('');
   $('#sJets').querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{ui.st=+b.dataset.st;sjDraw()})}
-$('#sGo').onclick=()=>{const n=$('#sName').value.trim()||randName();newGame(n,$('#sBase').value,STARTERS[ui.st||0]);if($('#sTut').checked)S.tut={step:0};S.month=curMonth(0);sndInit();$('#start').style.display='none';ui.tab='dash';speed(1);draw(1);save(true)};
+$('#sMode').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{ui.mode=b.dataset.m;$('#sMode').querySelectorAll('[data-m]').forEach(x=>x.classList.toggle('on',x===b))});
+$('#sGo').onclick=()=>{const n=$('#sName').value.trim()||randName();slot=+$('#sSlot').value||1;newGame(n,$('#sBase').value,STARTERS[ui.st||0],ui.mode||'real');if($('#sTut').checked)S.tut={step:0};S.month=curMonth(0);sndInit();$('#start').style.display='none';ui.tab='dash';speed(1);draw(1);save(true)};
 let spd=0;const RATE={0:0,1:1/15,3:1/5,10:1/1.5,30:2};
 function speed(s){spd=s;if(S)top()}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const f=ACT[b.dataset.a];if(f){e.preventDefault();f(b.dataset,b)}});

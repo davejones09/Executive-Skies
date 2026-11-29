@@ -10,7 +10,7 @@
  Aufruf im Hauptordner (Webserver muss laufen):
    python3 -m http.server 8765 &
    npm i puppeteer-core            # einmalig, außerhalb des Repos oder mit node_modules in .gitignore
-   CHROME=/usr/bin/google-chrome node tools/simulation.js [--monate 4] [--url http://localhost:8765/index.html]
+   CHROME=/usr/bin/google-chrome node tools/simulation.js [--monate 4] [--modus realistisch|spiel] [--url http://localhost:8765/index.html]
 
  Strategien:
    1 Jet  · Preis 94 %   aggressiv, ein Jet
@@ -21,6 +21,7 @@
 const puppeteer = require('puppeteer-core');
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1] : d; };
 const MONTHS = +arg('monate', 4), URL = arg('url', 'http://localhost:8765/index.html');
+const MODUS = arg('modus', 'realistisch'); // realistisch | spiel
 const STRATS = [[false, .94], [false, 1], [true, .94]];
 const W = ms => new Promise(r => setTimeout(r, ms));
 
@@ -31,6 +32,7 @@ const W = ms => new Promise(r => setTimeout(r, ms));
   let bad = 0;
   for (const [two, agg] of STRATS) {
     await p.goto(URL); await W(300); await p.evaluate(() => localStorage.clear()); await p.reload(); await W(400);
+    await p.evaluate(m => { const t = document.querySelector('#sTut'); if (t) t.checked = false; const b = document.querySelector('[data-m=' + (m === 'spiel' ? 'game' : 'real') + ']'); if (b) b.click(); }, MODUS);
     await p.click('#sGo'); await W(200);
     const r = await p.evaluate((two, agg, months) => {
       const J = window.__jet, S = J.S;
