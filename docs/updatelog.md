@@ -287,7 +287,7 @@ Die neueste Version steht am Ende. Jede Version baut auf der vorherigen auf; Spi
 - Leerflüge landen 1,5 statt 1 Stunde vor dem Charter, kleine Verspätungen schlagen seltener auf den Kunden durch.
 - Absagen wegen Zuverlässigkeit nennen beide Pünktlichkeitswerte, im Bereich Wettbewerb steht „x von y pünktlich“.
 
-## v0.17 · Einstellungen und schnellere Jets · aktuell
+## v0.17 · Einstellungen und schnellere Jets
 
 *Neue Jets sind schneller da, und alles rund um Spielstand und Bedienung hat einen eigenen Platz.*
 
@@ -300,6 +300,21 @@ Die neueste Version steht am Ende. Jede Version baut auf der vorherigen auf; Spi
 - Überbrückungsjet: Bei längerer Wartezeit lässt sich ein gebrauchter Jet desselben Typs für ca. 70 % der Leasingrate mieten. Bei Lieferung übernimmt der neue Jet Umlauf und Crew, der alte geht zurück.
 - Empty Legs in den Finanzen: eigene GuV-Zeile „Empty-Leg-Umsatz“ und eine Übersicht mit angeboten, gebucht, verfallen, Quote und Durchschnittspreis vom Markt.
 - Live-Karte: Jets auf einem gebuchten Empty Leg sind grün markiert und zeigen „Empty Leg · x Pax“.
+
+## v0.17.1 · Musterberechtigungen und Wartungsanzeige · aktuell
+
+*Verwandte Jets teilen sich ein Type Rating, und Jets in der Werft sind klar als Wartung erkennbar.*
+
+**NEU**
+
+- Gemeinsame Musterberechtigungen nach EASA: Phenom 100/300, Citation M2/CJ3/CJ4 (C525), Citation Sovereign/Latitude (C680), Legacy 450/500 und Praetor 500/600 (EMB-545/550). Wer eines davon hat, braucht für die anderen nur eine Unterschiedsschulung: 2–4 Tage, rund 10 % der Kosten.
+- Verwandte Muster mit verkürzter Umschulung (halbe Zeit und Kosten): Global 6500 und Global 7500, G500/G600 und G700/G800 (im Spiel steckt die G650 in derselben Familie).
+- Crew und Personalmarkt zeigen, welche Jets ein Pilot nach kurzer Schulung zusätzlich fliegen darf. Im Schulungsmenü stehen günstige Umschulungen oben.
+
+**VERBESSERT**
+
+- Während eines Checks steht der Jet blau auf der Karte mit „Wartung bis …“, statt als Leerflug zu fliegen.
+- Status in Übersicht und Dispo: „Wartung (kleiner/großer Check) in … bis …“, Wartungsblöcke im Umlaufplan blau mit eigener Legende.
 
 ## Als Nächstes geplant
 
