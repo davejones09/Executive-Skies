@@ -377,7 +377,9 @@ const TURN=.75,gnd=l=>l.k==='wait'||l.k==='stay'||l.k==='mx';
 function endState(j){const l=j.legs[j.legs.length-1];return {loc:l?l.to:j.loc,at:Math.max(S.t,j.ready,l?l.arr+(gnd(l)?0:TURN):0)}}
 const hasOpt=()=>false;
 /* Umlauf neu aufbauen: Aufträge nach Abflug sortieren, Leerflüge automatisch (so spät wie möglich) einfügen */
-function rebuild(j,extra){
+// Leerflüge so spät wie möglich; reicht die Crew-Dienstzeit nicht, wird der Leerflug der betroffenen Gruppe auf den Vorabend gelegt (mind. 10 h Ruhe danach).
+function rebuild(j,extra){const early=new Set();let r;for(let k=0;k<8;k++){r=rebuild0(j,extra,early);if(r.ok||!r.crew)return r;const g=[r.dsg,r.fail].find(x=>x&&!early.has(x[0]));if(!g)return r;early.add(g[0])}return r}
+function rebuild0(j,extra,early){
   const s=spec(j),L=j.legs;let fixed=[],rest=L,loc=j.loc,at=Math.max(S.t,j.ready);
   if(L[0]&&L[0].dep<=S.t){fixed=[L[0]];rest=L.slice(1);loc=L[0].to;at=L[0].arr+(gnd(L[0])?0:TURN)}
   const groups=[],gm={};for(const l of rest){if(l.k==='ferry'&&!l.man)continue;const k=l.jid||('X'+groups.length);if(!gm[k]){gm[k]=[];groups.push(gm[k])}gm[k].push(l)}
@@ -385,13 +387,13 @@ function rebuild(j,extra){
   groups.sort((a,b)=>a[0].dep-b[0].dep);
   const out=[],og=[];let cost=0;
   for(const g of groups){const f=g[0];
-    if(f.from!==loc){const fc=flightCost(s,loc,f.from,0,0);if(fc.d>s.rng*.92)return {ok:0,why:'Leerflug '+loc+' → '+f.from+' über Reichweite',fail:g};const dep=f.dep-1-fc.h;if(dep<at-1e-6)return {ok:0,why:'Leerflug nach '+f.from+' passt zeitlich nicht',fail:g};const fl={k:'ferry',from:loc,to:f.from,dep,arr:dep+fc.h,h:fc.h,d:fc.d,c:fc.c,fi:S.fuelIdx};out.push(fl);og.push(g);cost+=sumC(fl.c)}
+    if(f.from!==loc){const fc=flightCost(s,loc,f.from,0,0);if(fc.d>s.rng*.92)return {ok:0,why:'Leerflug '+loc+' → '+f.from+' über Reichweite',fail:g};let dep=f.dep-1-fc.h;if(early.has(g[0])){const e=f.dep-11-fc.h;dep=e>=at-1e-6?e:dep}if(dep<at-1e-6)return {ok:0,why:'Leerflug nach '+f.from+' passt zeitlich nicht',fail:g};const fl={k:'ferry',from:loc,to:f.from,dep,arr:dep+fc.h,h:fc.h,d:fc.d,c:fc.c,fi:S.fuelIdx};out.push(fl);og.push(g);cost+=sumC(fl.c)}
     else if(f.dep<at-1e-6)return {ok:0,why:'Jet ist zu der Zeit belegt',fail:g};
     for(const l of g){out.push(l);og.push(g);cost+=sumC(l.c)}
     const z=g[g.length-1];loc=z.to;at=z.arr+(gnd(z)?0:TURN)}
   /* Crew-Dienstzeit: max. 13 h Dienst, danach mind. 10 h Ruhe */
-  const all=fixed.concat(out),off=fixed.length;let ds=null,last=-1e9;
-  for(let i=0;i<all.length;i++){const l=all[i];if(l.k!=='charter'&&l.k!=='ferry')continue;if(ds===null||l.dep-last>=10)ds=l.dep-1;if(l.arr+.5-ds>13&&i>=off)return {ok:0,why:'Crew-Dienstzeit über 13 h',fail:og[i-off]};last=l.arr}
+  const all=fixed.concat(out),off=fixed.length;let ds=null,last=-1e9,dsg=null;
+  for(let i=0;i<all.length;i++){const l=all[i];if(l.k!=='charter'&&l.k!=='ferry')continue;if(ds===null||l.dep-last>=10){ds=l.dep-1;dsg=i>=off?og[i-off]:null}if(l.arr+.5-ds>13&&i>=off)return {ok:0,why:'Crew-Dienstzeit über 13 h',fail:og[i-off],crew:1,dsg};last=l.arr}
   return {ok:1,legs:all,cost};
 }
 const SBDAY=[1500,1900,2400,2800,3500,4500,6500];
@@ -412,7 +414,7 @@ function plan(j,r){
   if(dist(r.from,r.to)>s.rng*.92)return {ok:0,why:'Reichweite zu gering'};
   if(j.ready>r.dep-1)return {ok:0,why:(j.aog?'Technischer Ausfall':'Nicht verfügbar')+' bis '+fDT(j.ready)};
   const jobs=jobsFor(r,s),old=rebuild(j),nw=rebuild(j,jobs);
-  if(!nw.ok)return {ok:0,why:jobs.includes(nw.fail)||nw.why.startsWith('Crew')?nw.why:'Gefährdet Auftrag ab '+fDT(nw.fail[0].dep)};
+  if(!nw.ok)return {ok:0,why:jobs.includes(nw.fail)||nw.why.startsWith('Crew')?nw.why:'Gefährdet Auftrag ab '+fDT(nw.fail[0].dep)+' ('+nw.why+')'};
   const oc=old.ok?old.cost:j.legs.filter(l=>l.dep>S.t).reduce((a,l)=>a+sumC(l.c),0);
   const jobLegs=jobs.flat(),jc=jobLegs.reduce((a,l)=>a+sumC(l.c),0),hotel=nightsDiff(j,nw.legs,old.ok?old.legs:j.legs),cost=nw.cost-oc+hotel;
   const oldF=j.legs.filter(l=>l.k==='ferry'&&l.dep>S.t),nF=nw.legs.filter(l=>l.k==='ferry'&&l.dep>S.t);
@@ -469,7 +471,7 @@ function genReq(early,ov){
 }
 
 /* ================= WETTBEWERB & KUNDEN ================= */
-const VERSION='0.15.1',FREE_DAY=1400;
+const VERSION='0.15.2',FREE_DAY=1400;
 const overhead=()=>10000+4500*S.jets.length+2500*(S.crew||[]).length;
 const RIVALS=[
   {id:'alp',name:'Alpenglanz Aviation',base:'LSZH',price:1.05,qual:78,punct:.95,cls:[2,3,4],start:['praetor-500','challenger-350','falcon-2000'],txt:'Premium, teuer, sehr pünktlich'},
@@ -570,7 +572,7 @@ function posCheck(j,to,dep){const s=spec(j);if(APX[to].rwy<s.rwy)return {ok:0,wh
   // Startort: wo der Jet zu dem Zeitpunkt steht
   let loc=j.loc;for(const l of j.legs){if(l.arr<=dep)loc=l.to}
   if(loc===to)return {ok:0,why:'Jet steht dann schon in '+to};const l=mkPos(j,loc,to,dep);if(l.d>s.rng*.92)return {ok:0,why:'Reichweite zu gering'};
-  const rb=rebuild(j,[[l]]);if(!rb.ok)return {ok:0,why:rb.fail&&rb.fail[0]===l?rb.why:'Gefährdet Auftrag ab '+fDT(rb.fail?rb.fail[0].dep:dep)};const old=rebuild(j);return {ok:1,l,rb,cost:rb.cost-(old.ok?old.cost:0)}}
+  const rb=rebuild(j,[[l]]);if(!rb.ok)return {ok:0,why:rb.fail&&rb.fail[0]===l?rb.why:'Gefährdet Auftrag ab '+fDT(rb.fail?rb.fail[0].dep:dep)+' ('+rb.why+')'};const old=rebuild(j);return {ok:1,l,rb,cost:rb.cost-(old.ok?old.cost:0)}}
 function elOffer(j,l,price){if(!l.man){l.man=1;l.auto=1;l.jid='P'+S.nid++;const rb=rebuild(j);if(rb.ok)j.legs=rb.legs}l.el={price,st:'offen',t:S.t};log('Empty Leg '+l.from+' → '+l.to+' ('+fDT(l.dep)+') für '+eur(price)+' angeboten.');dirty=true}
 function elWithdraw(j,l){if(!l.el||l.el.st==='gebucht')return;delete l.el;if(l.auto){j.legs=j.legs.filter(x=>x!==l);const rb=rebuild(j);if(rb.ok)j.legs=rb.legs}dirty=true}
 function posCancel(j,l){if(l.el&&l.el.st==='gebucht')return;j.legs=j.legs.filter(x=>x!==l);const rb=rebuild(j);if(rb.ok)j.legs=rb.legs;else replan(j);log('Verlegung '+l.from+' → '+l.to+' abgesagt.');dirty=true}
@@ -684,7 +686,7 @@ const mxSites=()=>[...S.hubs.filter(h=>hx(h).mro).map(h=>({i:h,own:1})),...MRO.f
 function mxCost(j,kind,site){const cls=FX[j.f].cls,base=kind==='a'?A_COST[cls]:C_COST[cls];return Math.round(base*(site.own?.7:1)*(site.own?1:APX[site.i].fee*.3+.7))}
 function mxCheck(j,kind,loc,dep){const cls=FX[j.f].cls,site=mxSites().find(s=>s.i===loc);if(!site)return {ok:0,why:'Dort ist keine Werft'};if(dep<S.t+1)return {ok:0,why:'Start muss in der Zukunft liegen'};if(mxPlanned(j,kind))return {ok:0,why:'Dieser Check ist schon geplant'};
   const dur=kind==='a'?aDur(cls):C_DAYS[cls]*24,cost=mxCost(j,kind,site),l={k:'mx',mx:kind,from:loc,to:loc,dep,arr:dep+dur,h:0,d:0,c:{maint:cost},jid:'M'+S.nid,own:site.own};
-  const rb=rebuild(j,[[l]]);if(!rb.ok)return {ok:0,why:rb.fail&&rb.fail[0]===l?rb.why:'Kollidiert mit Auftrag ab '+fDT(rb.fail?rb.fail[0].dep:dep)};const old=rebuild(j);return {ok:1,l,rb,cost,extra:rb.cost-(old.ok?old.cost:0)-cost}}
+  const rb=rebuild(j,[[l]]);if(!rb.ok)return {ok:0,why:rb.fail&&rb.fail[0]===l?rb.why:'Kollidiert mit Auftrag ab '+fDT(rb.fail?rb.fail[0].dep:dep)+' ('+rb.why+')'};const old=rebuild(j);return {ok:1,l,rb,cost,extra:rb.cost-(old.ok?old.cost:0)-cost}}
 function mxDone(j,l){if(l.mx==='a'){j.mh=0;j.wear=clamp((j.wear??70)+8,0,100);log(j.reg+': kleiner Check abgeschlossen.')}else{j.mh=0;j.lastC=S.t;j.wear=100;j.cond=Math.min(5,(j.cond||3)+1);log(j.reg+': großer Check abgeschlossen, Jet wie frisch.')}j.mxw=0;toast(j.reg+': Check fertig')}
 function mxDay(){for(const j of S.jets){j.wear=clamp((j.wear??70)-.05,0,100);const st=mxState(j);
   if((st.aSoon&&!mxPlanned(j,'a'))||(st.cSoon&&!mxPlanned(j,'c'))){const k=(st.aOver||st.cOver)?2:1;if((j.mxw||0)<k){j.mxw=k;addNote({type:k>1?'mx':'info',title:j.reg+': '+(k>1?'Check überfällig':'Check bald fällig'),text:(st.aSoon&&!mxPlanned(j,'a')?'Kleiner Check in '+Math.max(0,Math.round(st.aLeft))+' Flugstunden. ':'')+(st.cSoon&&!mxPlanned(j,'c')?'Großer Check '+(st.cOver?'seit '+Math.round(-st.cLeft)+' Tagen überfällig. ':'in '+Math.round(st.cLeft)+' Tagen. '):'')+(k>1?'Überfällige Jets fallen deutlich häufiger aus.':'Plane ihn im Bereich Wartung.'),due:S.t+24,def:-1,opts:k>1?['Zur Wartung']:null})}}}}
@@ -695,10 +697,12 @@ function mxModal(jid,kind){const j=S.jets.find(x=>x.id==jid);if(!j)return;const 
   const d0=Math.floor(S.t/24);const days=[];for(let i=0;i<45;i++){const t=(d0+i)*24;days.push('<option value="'+t+'">'+WD[D(t).getUTCDay()]+' '+p2(D(t).getUTCDate())+'.'+p2(D(t).getUTCMonth()+1)+'.</option>')}
   modal('<div class="in"><div class="row"><h2>'+(kind==='a'?'Kleiner Check':'Großer Check')+'</h2><span class="sp tag">'+j.reg+'</span></div><p class="mut" style="font-size:14px">'+(kind==='a'?'Dauer etwa '+aDur(cls)+' Std.':'Dauer etwa '+C_DAYS[cls]+' Tage')+'. Im eigenen Wartungshangar am Hub ist es günstiger und der Leerflug entfällt oft. Sonst übernimmt ein externer Betrieb.</p>'+
   '<div class="row" style="gap:8px;flex-wrap:wrap"><label class="mut" style="display:flex;flex-direction:column;font-size:13px">Werft<select id="mS">'+sites.map(s=>'<option value="'+s.i+'">'+(s.own?'Eigener Hangar · ':'')+esc(APX[s.i].city)+' · '+s.i+'</option>').join('')+'</select></label><label class="mut" style="display:flex;flex-direction:column;font-size:13px">Beginn (UTC)<select id="mD">'+days.join('')+'</select></label><label class="mut" style="display:flex;flex-direction:column;font-size:13px">Uhrzeit<select id="mH">'+[6,8,10,14,18,22].map(h=>'<option value="'+h+'">'+p2(h)+':00</option>').join('')+'</select></label></div>'+
-  '<div id="mInfo" style="margin:10px 0;font-size:14px"></div><div class="row"><button class="pri" id="mGo" data-a="mxgo" data-j="'+j.id+'" data-k="'+kind+'">Check planen</button><button data-a="close">Abbrechen</button></div></div>');
+  '<div id="mInfo" style="margin:10px 0 4px;font-size:14px"></div><div id="mFirst" style="margin:0 0 10px;font-size:13px"></div><div class="row"><button class="pri" id="mGo" data-a="mxgo" data-j="'+j.id+'" data-k="'+kind+'">Check planen</button><button data-a="close">Abbrechen</button></div></div>');
   $('#mD').value=(d0+1)*24;$('#mH').value=8;
   const upd=()=>{const c=mxCheck(j,kind,$('#mS').value,+$('#mD').value+ +$('#mH').value);ui.mx=c.ok?c:null;$('#mGo').disabled=!c.ok;$('#mInfo').innerHTML=c.ok?'Kosten Check <b>'+eur(c.cost)+'</b>'+(c.extra>0?' · Leerflüge dafür ca. <b>'+eur(c.extra)+'</b>':'')+'<br>'+fDT(c.l.dep)+' bis '+fDT(c.l.arr):'<span class="bad">'+esc(c.why)+'</span>'};
-  ['mS','mD','mH'].forEach(i=>$('#'+i).onchange=upd);upd()}
+  const first=()=>{const site=$('#mS').value;let f=null;for(let d=0;d<45&&!f;d++)for(const h of [6,8,10,14,18,22]){const t=(d0+d)*24+h;if(t<S.t+1)continue;if(mxCheck(j,kind,site,t).ok){f=t;break}}
+    $('#mFirst').innerHTML=f?'Frühester Termin in '+esc(APX[site].city)+': <b>'+fDT(f)+'</b> <button data-a="mxfirst" data-t="'+f+'" style="min-height:28px;padding:2px 10px;font-size:12px">Übernehmen</button>':'<span class="warn">In den nächsten 45 Tagen kein freier Termin in '+esc(APX[site].city)+'.</span>'};
+  ui.mxUpd=upd;['mD','mH'].forEach(i=>$('#'+i).onchange=upd);$('#mS').onchange=()=>{upd();first()};upd();first()}
 
 /* ================= ENGINE ================= */
 function book(c){for(const k in c){S.cur[k]=(S.cur[k]||0)+c[k];S.cash-=c[k]}}
@@ -958,6 +962,7 @@ const ACT={
   mvjob:d=>{const j=S.jets.find(y=>y.id==d.j),x=S.jets.find(y=>y.id==d.x),rid=+d.r,b=S.book[rid];const L=j&&movable(j,rid);if(!x||!b||!L)return;const m=moveLegs(L,x,b);if(!m.ok){toast(m.why);return}
     const tmp={...j,legs:j.legs.filter(l=>!L.includes(l))},rb=rebuild(tmp);if(!rb.ok){toast('Umlauf von '+j.reg+' passt danach nicht');return}j.legs=rb.legs;applyMove(x,m,b,FX[j.f].cls);log(b.r.from+' → '+b.r.to+' von '+j.reg+' auf '+x.reg+' umgelegt.');closeModal();toast('Auftrag liegt jetzt auf '+x.reg);draw(1)},
   mxplan:d=>mxModal(d.j,d.k),
+  mxfirst:d=>{const t=+d.t;$('#mD').value=Math.floor(t/24)*24;$('#mH').value=t%24;ui.mxUpd&&ui.mxUpd()},
   mxgo:d=>{const j=S.jets.find(x=>x.id==d.j),c=ui.mx;if(!j||!c)return;const c2=mxCheck(j,d.k,c.l.to,c.l.dep);if(!c2.ok){toast(c2.why);return}S.nid++;j.legs=c2.rb.legs;log(j.reg+': '+(d.k==='a'?'kleiner':'großer')+' Check geplant ab '+fDT(c2.l.dep)+' in '+apL(c2.l.to)+' ('+eur(c2.cost)+').');closeModal();toast('Check geplant');draw(1)},
   mxcx:d=>{const j=S.jets.find(x=>x.id==d.j),l=j&&j.legs[+d.i];if(!l||l.k!=='mx')return;j.legs=j.legs.filter(x=>x!==l);const rb=rebuild(j);if(rb.ok)j.legs=rb.legs;log(j.reg+': Check abgesagt.');closeModal();draw(1)},
   mro:d=>{const x=hx(d.h);if(x.mro)return;const c=MRO_HANGAR.cost*APX[d.h].fee;if(S.cash<c){toast('Nicht genug Guthaben');return}S.cash-=c;S.cur.hub+=c;x.mro=1;log('Wartungshangar in '+apL(d.h)+' gebaut ('+eur(c)+').');toast('Wartungshangar gebaut');draw(1)},

@@ -45,6 +45,7 @@ Alles steckt in `index.html` (CSS + ein `<script>`-Block). Die Abschnitte im Scr
 
 - **Umlauf:** `j.legs` ist die einzige Wahrheit. Legs: `charter`, `ferry` (Leerflug, wird von `rebuild` immer neu erzeugt), `wait` (bezahltes Standby), `stay` (Rückkehr zur Basis). Zusammengehörige Legs haben dieselbe `jid`, `rid` verweist auf die Anfrage.
 - **Verlegungen & Empty Legs:** Leerflüge mit `man=1` liegen fest und werden von `rebuild` nicht neu erzeugt (eigene Verlegung `jid 'P…'`, oder ein automatischer Leerflug mit `auto=1`, sobald er als Empty Leg angeboten wird). `l.el={price,st:'offen'|'gebucht'|'verfallen',pax}`; Buchung stündlich in `elTick` (`elHour`), Umsatz über `l.rev` am Leerflug, Erstattung bei Ausfall in `replan` (`elRefund`).
+- **Dienstzeit-Fallback:** `rebuild` ruft `rebuild0` auf; scheitert die Crew-Dienstzeit, wird der Leerflug der Gruppe, die den Dienst eröffnet (`dsg`), auf den Vorabend gelegt (Ankunft ≥ 10 h + 1 h vor Abflug), bis zu 8 Versuche.
 - **Einplanen:** `plan(j,r)` baut den Umlauf mit dem neuen Auftrag neu auf und liefert Mehrkosten (inkl. eingesparter Leerflüge). Erst bei Zusage wird `j.legs = p.legs` gesetzt.
 - **Angebote** blockieren keinen Jet. Bei einer Zusage werden kollidierende Angebote desselben Jets zurückgezogen.
 - **Umsatz** zählt in der GuV erst beim Fliegen (`rev` am letzten Charter-Leg), Geld kommt bei Zusage aufs Konto.

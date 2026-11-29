@@ -228,7 +228,7 @@ Die neueste Version steht am Ende. Jede Version baut auf der vorherigen auf; Spi
 - Neue Bürostelle „Sales & Charter“ (4.500 €/Monat) im Bereich Crew. Mit ihr kannst du in der Dispo einschalten, dass Leerflüge 24–96 Stunden vor Abflug automatisch als Empty Leg angeboten werden, zum eingestellten Prozentsatz vom Marktwert.
 - Nachteil: Automatisch angebotene Leerflüge liegen fest wie von Hand angebotene.
 
-## v0.15.1 · Fehlerbehebung Übernachtungen · aktuell
+## v0.15.1 · Fehlerbehebung Übernachtungen
 
 *Angebote sind wieder konkurrenzfähig.*
 
@@ -240,6 +240,19 @@ Die neueste Version steht am Ende. Jede Version baut auf der vorherigen auf; Spi
 **GEÄNDERT**
 
 - Das Schnellangebot rechnet standardmäßig mit 100 % vom Marktwert. Wer „% auf Vollkosten“ eingestellt hat, behält seine Einstellung.
+
+## v0.15.2 · Fehlerbehebung Dienstzeit · aktuell
+
+*Checks und Aufträge scheitern nicht mehr an nächtlichen Leerflügen.*
+
+**BEHOBEN**
+
+- Leerflüge wurden immer so spät wie möglich gelegt, oft mitten in der Nacht direkt vor den nächsten Auftrag. Zusammen mit dem Auftrag überschritt das die 13 Stunden Crew-Dienstzeit, und Checks oder zweite Aufträge am selben Tag wurden abgelehnt, obwohl genug Zeit war. Jetzt legt das Spiel den Leerflug in dem Fall auf den Vorabend, mit mindestens 10 Stunden Ruhe danach.
+
+**VERBESSERT**
+
+- Fehlermeldungen nennen den echten Grund, z. B. „Crew-Dienstzeit über 13 h“ oder „Leerflug über Reichweite“.
+- Im Check-Fenster steht für jede Werft der früheste mögliche Termin, mit „Übernehmen“-Knopf.
 
 ## Als Nächstes geplant
 
