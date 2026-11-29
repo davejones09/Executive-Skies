@@ -156,7 +156,7 @@ Die neueste Version steht am Ende. Jede Version baut auf der vorherigen auf; Spi
 
 - Die Zahl am Dispo-Tab zählt nur noch Anfragen, die du mit einem deiner Jets fliegen kannst.
 
-## v0.11 · Hubs mit Gewicht · aktuell
+## v0.11 · Hubs mit Gewicht
 
 *Teil A des großen Updates „Basis, Crew & Technik“: Wo deine Hubs liegen, macht jetzt einen echten Unterschied.*
 
@@ -173,9 +173,24 @@ Die neueste Version steht am Ende. Jede Version baut auf der vorherigen auf; Spi
 
 - Betriebsgemeinkosten sinken auf 10.000 € + 4.500 € pro Jet + 2.500 € pro Pilot, weil Übernachtungen jetzt einzeln anfallen.
 
+## v0.12 · Crews · aktuell
+
+*Teil B des großen Updates „Basis, Crew & Technik“: Hinter jedem Flug stehen jetzt echte Menschen.*
+
+**NEU**
+
+- Neuer Bereich „Crew“: Piloten und Flugbegleitung einzeln, mit Type Ratings, Können (1–5 Sterne), Flugstunden, Gehalt und Zufriedenheit.
+- Jeder Jet braucht Piloten mit passendem Type Rating (mindestens ein Kapitän), ab Large auch Flugbegleitung, Ultra-Long-Range und VIP-Airliner fliegen mit drei Piloten.
+- Pro Person rund 16 Einsatztage im Monat. Reicht die eigene Crew nicht, fliegt Freelance-Crew, und das kostet. Die alte Pauschalregel ab dem 16. Einsatztag fällt weg.
+- Personalmarkt mit wechselnden Bewerberinnen und Bewerbern. Einstellen kostet eine Antrittsprämie, Kündigen zwei Monatsgehälter.
+- Type Ratings: Piloten lassen sich auf andere Jets umschulen (2–5 Wochen, je nach Klasse 18.000–55.000 €). In der Zeit fehlen sie im Dienst.
+- Zufriedenheit: Viele Einsatztage drücken die Stimmung, unter 25 kündigen Leute.
+- Erfahrene Crews verspäten sich seltener.
+- Mit etwas Glück tauchen die Top-Piloten Emil und Julia auf dem Personalmarkt auf.
+- Neue Jets melden, dass sie eine Crew brauchen. In der Dispo steht „Crew fehlt“ am Jet.
+
 ## Als Nächstes geplant
 
-- Teil B: Crews mit Musterberechtigungen, Dienstplan und Personalmarkt.
 - Teil C: Wartung mit Checks, Wartungshangar und zustandsabhängigen Ausfällen.
 
 - B2: Disponent mit Regeln (auch: alle Leerflüge automatisch als Empty Leg anbieten), Kundenbeschwerden, Konjunktur, Fachmagazin-Bewertungen.

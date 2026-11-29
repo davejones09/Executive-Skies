@@ -51,12 +51,13 @@ Alles steckt in `index.html` (CSS + ein `<script>`-Block). Die Abschnitte im Scr
 - **Konkurrenz:** Die vier KI-Betreiber bieten nur, wenn ein Jet passt und frei in der Nähe steht (max. 1.600 km). Dazu bieten oft „andere Anbieter“ ohne Namen. Der Kunde wählt mit `decide()`: effektiver Preis `offerEff` = Preis × (1 − Boni aus `offerParts`: Klasse, Anreise `d0`, Ruf/Pünktlichkeit, Heimatmarkt 350 km, schnelle Antwort), gewichtet nach Kundentyp (`DW`), dazu weiches Budget `budOk` (ab +25 % sicher abgelehnt). Absagegrund aus `lossWhy`. Wäre unser Angebot nur am Budget gescheitert, kommt mit Wahrscheinlichkeit `HAGGLE[Kundentyp]` ein Gegenangebot (`counter` → Meldung Typ `counter`, `counterDone`, Buchung über `win`). In den ersten 3 Monaten Neukunden-Anfragen ohne Konkurrenz (`r.intro`). Anfragen ohne unser Angebot gehen beim Ablauf an die Konkurrenz (`settleLost`).
 - **Stammkunden:** Ruf 0–100. Pünktlich +3, verspätet (> 1 h) −6×Anspruch, Subcharter −4, Storno −15, Wunsch erfüllt +4/abgelehnt −3. Ab 80 Direktanfragen, unter 25 Abwanderung zur Konkurrenz, ab 40 Rückkehr. Kunden mit hohem Anspruch vergleichen monatlich die Pünktlichkeit mit der Konkurrenz.
 - **Hubs:** Abschnitt `HUBS`. `S.hubX[icao]={sz,lounge}` (`hx`), Größen `HUB_SZ` (2/5/10 Plätze), Kosten `hubMonthly()`, Jets über Kapazität stehen draußen (`isOut`, Parkgebühr, Winter-AOG ×1,25). Crew-Übernachtungen: `nightsCost` im Plan (`p.hotel`), gebucht täglich in `hotelTick` (`S.cur.hotel`). ~30 % der Anfragen ab Hub, ~12 % zum Hub (`genReq`). Lounge: Budget +5 %, Ruf +1 je Abflug. Neue Hubs bringen `regionalCusts` (`C.reg=1`).
+- **Crew:** Abschnitt `CREW`. `S.crew` (Rolle `cpt|fo|fa`, `tr` = Familien-IDs, `sk` 1–5, `sat`, `sal`, `jet`, `st` aktiv|training), `S.pool` Personalmarkt (`poolTick`, Sonderpiloten Emil/Julia mit `sp`). Bedarf `needP`/`needF`, Status `crewGap`, Kapazität `crewCap` = 16 Tage pro Person; Rest Freelance in `crewMonth` (Monatsabschluss, auch Gehälter, Zufriedenheit, Kündigungen). Type Rating: `train`, fertig in `crewTick`. Verspätungschance × (1,15 − 0,05 × Können).
 - **Start:** Drei Startjets in `STARTERS` (Phenom 100, Citation M2, HondaJet, Wert ca. 1,5–2 Mio. €, Rest bis 3 Mio. € als Kapital). Firmenname zufällig aus `NM1`/`NM2` (`randName`).
 - **Spielstand-Kompatibilität:** Bei Strukturänderungen `S.v` erhöhen und `migrate()` erweitern. Alte Spielstände müssen ladbar bleiben.
 
-### Balance (Stand v0.11)
+### Balance (Stand v0.12)
 
-- Crew: max. 13 h Dienst, danach 10 h Ruhe; ab dem 16. Einsatztag im Monat Freelance-Crew (`FREE_DAY` = 1.400 €/Tag/Pilot).
+- Crew: max. 13 h Dienst, danach 10 h Ruhe; eigene Crew reicht für 16 Einsatztage pro Person, darüber Freelance (`FREE_DAY` = 1.400 €/Tag/Position).
 - Betriebsgemeinkosten: 10.000 € + 4.500 €/Jet + 2.500 €/Pilot im Monat. Crew-Übernachtung: 190 € × Crewgröße × Gebührenfaktor pro Nacht.
 - Allgemeine Anfragen pro Tag: `7 + 3,5×Hubs + 1,6×Jets` (max. 55), 18 % Lückenfüller, dazu rund 2,5 Stammkunden-Anfragen am Tag.
 - Ziel laut `tools/simulation.js`: Ein Bot, der knapp unter Marktpreis anbietet, verdient mit einem oder zwei Jets im Schnitt etwa 20.000–50.000 € im Monat, mit Ausreißern durch Ausfälle. Deutlich mehr heißt: zu leicht.
@@ -96,6 +97,6 @@ Bewährt hat sich ein Bot, der über mehrere Spielmonate Angebote abgibt. Dabei 
 ## Fahrplan
 
 - **B2:** Disponent mit Regeln (Mindestmarge, max. Leerflug, Aufschlag, Ad-hoc, Stammkunden zuerst); Grundsatz aus Flaggschiff: Automatisierung nur mit angestelltem Personal, jede Effizienz-Regel hat auch einen Nachteil. Dazu Kundenbeschwerden, Konjunktur, Fachmagazin-Bewertungen.
-- **Später:** PWA fürs iPhone (App-Icon nötig), drei Speicherplätze, Schwierigkeitsgrade, optionales Tutorial, Code in `js/` und `css/` aufteilen, Sonderpiloten Emil und Julia bei den Crews.
+- **Später:** PWA fürs iPhone (App-Icon nötig), drei Speicherplätze, Schwierigkeitsgrade, optionales Tutorial, Code in `js/` und `css/` aufteilen.
 - **Phase 2:** Crews (Musterberechtigungen, Dienstpläne, Einstellen), Wartung (Checks mit Standzeiten), AOC/CAMO.
 - **Phase 3/4:** Feinschliff, Meilensteine, Balancing.
