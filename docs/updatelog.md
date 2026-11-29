@@ -126,7 +126,7 @@ Die neueste Version steht am Ende. Jede Version baut auf der vorherigen auf; Spi
 - Nachteil: Ab dem Angebot liegt der Leerflug fest und wird beim Umplanen nicht mehr verschoben. Ist er gebucht, fliegt er. Fällt der Jet aus, wird das Geld erstattet.
 - Eigene Farben im Umlaufplan für angebotene und gebuchte Empty Legs.
 
-## v0.9 · Verhandeln und Monatsblick · aktuell
+## v0.9 · Verhandeln und Monatsblick
 
 *Mehr Spielraum beim Preis, und die Dispo schaut einen Monat nach vorn.*
 
@@ -140,6 +140,21 @@ Die neueste Version steht am Ende. Jede Version baut auf der vorherigen auf; Spi
 **BALANCE**
 
 - Kundenbudgets streuen weiter, VIPs zahlen teils deutlich über Markt, Ad-hoc-Kunden rund 8 % mehr.
+
+## v0.10 · Volle Flotte im Bild · aktuell
+
+*Jeder Jet hat jetzt sein eigenes Bild, und du wählst deinen ersten Flieger selbst.*
+
+**NEU**
+
+- Bilder für alle Cessnas (Citation M2, CJ3, CJ4, Latitude, Longitude, Sovereign, Citation X) und Bombardiers (Learjet 75, Challenger 350 und 650, Global 6500 und 7500). Damit haben alle 32 Jet-Typen ein eigenes Bild.
+- Eigene Kabinenbilder für Super-Midsize und Ultra-Long-Range.
+- Startjet wählbar: Phenom 100, Citation M2 oder HondaJet, jeweils gebraucht und mit eigenem Vor- und Nachteil. Das restliche Startkapital gleicht den Wert aus.
+- Firmenname per Würfel zufällig erzeugen; schon beim ersten Start steht ein zufälliger Name drin.
+
+**VERBESSERT**
+
+- Die Zahl am Dispo-Tab zählt nur noch Anfragen, die du mit einem deiner Jets fliegen kannst.
 
 ## Als Nächstes geplant
 

@@ -161,8 +161,10 @@ td.r,th.r{text-align:right}
 @media (prefers-reduced-motion:reduce){.toast{animation:none}}
 #start{position:fixed;inset:0;z-index:40;background:#0a1221 url(img/startscreen.webp) center/cover;display:flex;align-items:center;padding:16px max(5vw,16px);overflow-y:auto}
 #start::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,14,27,.94) 0%,rgba(8,14,27,.78) 45%,rgba(8,14,27,.15) 100%)}
-#start .f{position:relative;max-width:440px;display:flex;flex-direction:column;gap:12px}
+#start .f{position:relative;max-width:560px;display:flex;flex-direction:column;gap:12px}
 #start p{color:#d9d2c3;margin:0}
+.sj{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.sj button{display:flex;flex-direction:column;align-items:stretch;text-align:left;padding:8px;gap:2px;background:rgba(12,21,40,.85);border:1px solid var(--line);color:var(--ink);font-weight:400;font-size:12px;line-height:1.3;min-height:0}.sj button.on{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}.sj img{width:100%;aspect-ratio:16/9;object-fit:contain}.sj b{font-size:14px;color:var(--gold)}.sj .g{color:var(--good)}.sj .r{color:var(--bad)}
+@media (max-width:600px){.sj{grid-template-columns:1fr}.sj button{display:grid;grid-template-columns:110px 1fr;column-gap:8px}.sj img{grid-row:span 6}}
 #start label{font-size:14px;color:var(--mut);display:flex;flex-direction:column;gap:4px}
 .warnbar{background:color-mix(in srgb,var(--bad) 22%,var(--p1));border:1px solid var(--bad);border-radius:10px;padding:10px 14px;margin-top:14px}
 @media (max-width:1100px){.dsp{grid-template-columns:minmax(0,1fr)}.rl{max-height:none}.dsp .bcol{order:-1}}
@@ -182,11 +184,12 @@ td.r,th.r{text-align:right}
   <div class="f">
     <h1>Executive Skies</h1>
     <p class="gold" style="font-size:15px">Private Jet Operations · Version <span id="ver"></span></p>
-    <p>Gründe deinen eigenen Charter-Betreiber. Starte mit einem gebrauchten Phenom 100 und baue die Flotte bis zur Lineage 1000 und darüber hinaus aus.</p>
+    <p>Gründe deinen eigenen Charter-Betreiber. Starte mit einem gebrauchten Very-Light-Jet und baue die Flotte bis zur Lineage 1000 und darüber hinaus aus.</p>
     <div id="resume"></div>
-    <label>Firmenname<input id="sName" maxlength="40" value="Hanisch Executive Jets"></label>
+    <label>Firmenname<span class="row" style="gap:6px;flex-wrap:nowrap"><input id="sName" maxlength="40" value="" style="flex:1;min-width:0"><button type="button" id="sDice" title="Zufälliger Name" aria-label="Zufälliger Name" style="min-width:48px">🎲</button></span></label>
     <label>Heimatbasis<select id="sBase"></select></label>
-    <p class="mut" style="font-size:14px">Startpaket: Phenom 100 (Baujahr 2010) plus Betriebskapital, zusammen rund 3 Mio. €. Kreditrahmen bei der Hausbank.</p>
+    <div><div class="mut" style="font-size:14px;margin-bottom:6px">Dein erster Jet</div><div id="sJets" class="sj"></div></div>
+    <p class="mut" style="font-size:14px">Jet plus Betriebskapital ergeben zusammen rund 3 Mio. €. Kreditrahmen bei der Hausbank.</p>
     <button class="pri" id="sGo">Unternehmen gründen</button>
   </div>
 </div>
@@ -207,8 +210,8 @@ const C_CREWN=[2,2,2,2,3,4,6];
 const C_HANGAR=[2500,3200,4500,5500,7500,10000,16000];
 const C_FEE=[420,560,820,1050,1450,2100,3600];
 const C_LEAD=[8,10,12,12,18,20,24];
-const CAB=['very-light','light','midsize','midsize','large','large','vip-airliner'];
-const IMGS=new Set(['phenom-100','phenom-300','praetor-500','praetor-600','legacy-650','lineage-1000','hondajet','pc-24','g280','g450','g600','g700','falcon-2000','falcon-900','falcon-6x','falcon-8x','falcon-10x','acj-twotwenty','acj319','bbj']);
+const CAB=['very-light','light','midsize','super-midsize','large','ultra-long-range','vip-airliner'];
+const IMGS=new Set(['phenom-100','phenom-300','praetor-500','praetor-600','legacy-650','lineage-1000','hondajet','pc-24','g280','g450','g600','g700','falcon-2000','falcon-900','falcon-6x','falcon-8x','falcon-10x','acj-twotwenty','acj319','bbj','citation-m2','citation-cj3','citation-cj4','citation-latitude','citation-longitude','citation-sovereign','citation-x','learjet-75','challenger-350','challenger-650','global-6500','global-7500']);
 const CC={DE:'Deutschland',CH:'Schweiz',AT:'Österreich',FR:'Frankreich',GB:'Großbritannien',IE:'Irland',NL:'Niederlande',BE:'Belgien',DK:'Dänemark',SE:'Schweden',NO:'Norwegen',PL:'Polen',CZ:'Tschechien',IT:'Italien',ES:'Spanien',PT:'Portugal',GR:'Griechenland',HR:'Kroatien',MT:'Malta',CY:'Zypern',TR:'Türkei',MA:'Marokko',AE:'VAE',QA:'Katar',SA:'Saudi-Arabien',MV:'Malediven',US:'USA',SX:'Sint Maarten',TH:'Thailand'};
 // ICAO, Name, Ort, Land, Lat, Lon, längste Piste m, Gebührenfaktor, Nachfrage, Region
 const AP=[
@@ -338,11 +341,18 @@ const PL=[['rev','Charterumsatz',1],['sale','Verkaufsergebnis',1],['fuel','Treib
 const result=c=>PL.reduce((s,[k,,sg])=>s+sg*(c[k]||0),0);
 const fixedMonthly=j=>{const f=FX[j.f];return C_CREW[f.cls]+C_HANGAR[f.cls]*APX[j.home].fee+(j.own==='kauf'?jetVal(j)*.0075/12+600*(f.cls+1):j.rate)};
 
-function newGame(name,home){
+const STARTERS=[
+  {f:'phenom-100',v:0,year:2011,hours:3300,cond:3,pro:'günstig, am meisten Kapital übrig',con:'kürzeste Reichweite'},
+  {f:'citation-m2',v:0,year:2013,hours:4200,cond:3,pro:'6 Sitze, größte Reichweite',con:'etwas durstiger, Wartung teurer'},
+  {f:'hondajet',v:0,year:2015,hours:3400,cond:3,pro:'jüngster und schnellster',con:'braucht längere Pisten, weniger Kapital übrig'}];
+const NM1=['Aurelia','Northgate','Silverline','Skyward','Meridian','Altair','Crestview','Bluehaven','Sterling','Vantage','Orion','Highmark','Solaris','Windrose','Ivory','Halcyon','Avalon','Summit','Regent','Polaris','Aquila','Cirrus','Monarch','Kestrel'];
+const NM2=['Aviation','Air Charter','Jets','Executive','Private Jets','Air','Aero','Flight Services','Jet Charter','Airways','Business Aviation','Skies'];
+const randName=()=>{let n;do n=pick(NM1)+' '+pick(NM2);while(RIVALS.some(r=>r.name===n));return n};
+function newGame(name,home,st){st=st||STARTERS[0];
   S={v:5,news:[],pq:[],rep:50,qh:[],mk:40,ap:false,name,t:0,cash:0,loan:0,hubs:[home],home,jets:[],orders:[],reqs:[],quotes:[],notes:[],book:{},market:[],log:[],hist:[],pl:[],cur:NEWCUR(),nid:1,neg:0,over:false,month:0,fuelIdx:1,strike:null};
-  const j={id:S.nid++,f:'phenom-100',v:0,year:2010,hours:3600,cond:3,own:'kauf',home,loc:home,legs:[],ready:0};
+  const j={id:S.nid++,f:st.f,v:st.v,year:st.year,hours:st.hours,cond:st.cond,own:'kauf',home,loc:home,legs:[],ready:0};
   j.reg=regFor(FX[j.f]);j.bv=jetVal(j);S.jets.push(j);
-  S.cash=Math.round(3e6-j.bv);initRivals();initCust();news('markt','Neuer Betreiber am Markt',name+' startet in '+APX[home].city+' mit einem Phenom 100. Die Konkurrenz: '+RIVALS.map(r=>r.name).join(', ')+'.');
+  S.cash=Math.round(3e6-j.bv);initRivals();initCust();news('markt','Neuer Betreiber am Markt',name+' startet in '+APX[home].city+' mit einem '+FX[j.f].vars[j.v].n+'. Die Konkurrenz: '+RIVALS.map(r=>r.name).join(', ')+'.');
   for(let i=0;i<22;i++)S.market.push(genListing());
   for(let i=0;i<14;i++){const r=genReq(i<4);if(r)S.reqs.push(r)}
   S.hist.push([0,S.cash]);
@@ -451,7 +461,7 @@ function genReq(early,ov){
 }
 
 /* ================= WETTBEWERB & KUNDEN ================= */
-const VERSION='0.9',FREE_DAY=1400;
+const VERSION='0.10',FREE_DAY=1400;
 const overhead=()=>12000+6000*S.jets.length+2500*S.jets.reduce((a,j)=>a+C_CREWN[FX[j.f].cls],0);
 const RIVALS=[
   {id:'alp',name:'Alpenglanz Aviation',base:'LSZH',price:1.05,qual:78,punct:.95,cls:[2,3,4],start:['praetor-500','challenger-350','falcon-2000'],txt:'Premium, teuer, sehr pünktlich'},
@@ -886,7 +896,7 @@ function top(){
   const pnl=result(S.cur);$('#tD').textContent=fDT(S.t);const c=$('#tC');c.textContent=eur(S.cash);c.className='num'+(S.cash<0?' bad':'');const pe=$('#tP');pe.textContent=eur(pnl);pe.className='num '+(pnl<0?'bad':'good');
   document.querySelectorAll('.spd button').forEach(b=>b.classList.toggle('on',+b.dataset.s===spd));const ap=$('#tAP');if(ap)ap.checked=!!S.ap;
 }
-function navDraw(){const n=S.reqs.filter(r=>!r.q).length,nn=S.notes.filter(x=>x.type!=='info').length;$('#nav').innerHTML=[['dash','Übersicht',nn,'r'],['dispo','Dispo',n],['fleet','Flotte'],['cust','Kunden'],['comp','Wettbewerb'],['market','Jetmarkt'],['hubs','Hubs'],['fin','Finanzen']].map(([t,l,b,c])=>'<button data-a="tab" data-t="'+t+'" class="'+(ui.tab===t?'on':'')+'">'+l+(b?'<span class="badge '+(c||'')+'">'+b+'</span>':'')+'</button>').join('')}
+function navDraw(){const key=Math.floor(S.t)+'|'+S.reqs.length+'|'+S.quotes.length+'|'+S.jets.map(j=>j.legs.length+':'+j.ready).join(',');if(ui.navK!==key){ui.navK=key;ui.navN=S.reqs.filter(r=>!r.q&&S.jets.some(j=>plan(j,r).ok)).length}const n=ui.navN,nn=S.notes.filter(x=>x.type!=='info').length;$('#nav').innerHTML=[['dash','Übersicht',nn,'r'],['dispo','Dispo',n],['fleet','Flotte'],['cust','Kunden'],['comp','Wettbewerb'],['market','Jetmarkt'],['hubs','Hubs'],['fin','Finanzen']].map(([t,l,b,c])=>'<button data-a="tab" data-t="'+t+'" class="'+(ui.tab===t?'on':'')+'">'+l+(b?'<span class="badge '+(c||'')+'">'+b+'</span>':'')+'</button>').join('')}
 function notesHTML(){if(!S.notes.length)return '';return '<div class="notes">'+S.notes.slice(0,6).map(n=>'<div class="note '+(n.red?'red':n.type==='info'?'info':'')+'"><div class="row"><b>'+esc(n.title)+'</b>'+(n.due&&n.type!=='info'?'<span class="sp mut num" style="font-size:13px">Frist '+fDT(n.due)+'</span>':'')+'</div><p>'+esc(n.text)+'</p><div class="row">'+(n.opts?n.opts.map((o,i)=>'<button class="'+(i===0?'pri':'')+'" data-a="note" data-n="'+n.id+'" data-o="'+i+'">'+esc(o)+'</button>').join(''):'<button data-a="dismiss" data-n="'+n.id+'">Verstanden</button>')+'</div></div>').join('')+'</div>'}
 const V={};
 V.dash=()=>{
@@ -1050,8 +1060,11 @@ setInterval(()=>{if(S&&SND.ready&&performance.now()-SND.lastPlane>480000&&Math.r
 
 /* ================= START & SCHLEIFE ================= */
 function showStart(){$('#start').style.display='flex';$('#ver').textContent=VERSION;const sel=$('#sBase');const g={};AP.forEach(a=>{(g[a.cc]=g[a.cc]||[]).push(a)});
-  sel.innerHTML=Object.keys(g).map(cc=>'<optgroup label="'+CC[cc]+'">'+g[cc].map(a=>'<option value="'+a.icao+'" '+(a.icao==='EDFE'?'selected':'')+'>'+esc(a.city)+' – '+esc(a.name)+' ('+a.icao+', '+nf.format(a.rwy)+' m)</option>').join('')+'</optgroup>').join('');savedInfo()}
-$('#sGo').onclick=()=>{const n=$('#sName').value.trim()||'Executive Jets';newGame(n,$('#sBase').value);S.month=curMonth(0);sndInit();$('#start').style.display='none';ui.tab='dash';speed(1);draw(1);save(true)};
+  sel.innerHTML=Object.keys(g).map(cc=>'<optgroup label="'+CC[cc]+'">'+g[cc].map(a=>'<option value="'+a.icao+'" '+(a.icao==='EDFE'?'selected':'')+'>'+esc(a.city)+' – '+esc(a.name)+' ('+a.icao+', '+nf.format(a.rwy)+' m)</option>').join('')+'</optgroup>').join('');savedInfo();
+  if(!$('#sName').value)$('#sName').value=randName();$('#sDice').onclick=()=>{$('#sName').value=randName()};ui.st=ui.st??0;sjDraw()}
+function sjDraw(){$('#sJets').innerHTML=STARTERS.map((x,i)=>{const f=FX[x.f],v=f.vars[x.v],val=valueOf(x.f,x.v,x.year,x.hours,x.cond,0);return '<button type="button" data-st="'+i+'" class="'+(ui.st===i?'on':'')+'"><img src="img/'+x.f+'.webp" alt=""><b>'+esc(v.n)+'</b><span>Baujahr '+x.year+' · '+nf.format(x.hours)+' h</span><span>'+f.pax+' Pax · '+km(v.rng)+' · '+f.spd+' km/h</span><span>Wert ca. '+eur(val)+'</span><span class="g">+ '+esc(x.pro)+'</span><span class="r">− '+esc(x.con)+'</span></button>'}).join('');
+  $('#sJets').querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{ui.st=+b.dataset.st;sjDraw()})}
+$('#sGo').onclick=()=>{const n=$('#sName').value.trim()||randName();newGame(n,$('#sBase').value,STARTERS[ui.st||0]);S.month=curMonth(0);sndInit();$('#start').style.display='none';ui.tab='dash';speed(1);draw(1);save(true)};
 let spd=0;const RATE={0:0,1:1/15,3:1/5,10:1/1.5,30:2};
 function speed(s){spd=s;if(S)top()}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const f=ACT[b.dataset.a];if(f){e.preventDefault();f(b.dataset,b)}});
