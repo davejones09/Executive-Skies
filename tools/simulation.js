@@ -35,7 +35,7 @@ const W = ms => new Promise(r => setTimeout(r, ms));
     const r = await p.evaluate((two, agg, months) => {
       const J = window.__jet, S = J.S;
       document.querySelector('[data-a=speed][data-s="0"]').click();
-      if (two) S.jets.push({ ...JSON.parse(JSON.stringify(S.jets[0])), id: 999, reg: 'D-CTST', f: 'phenom-300', v: 1, year: 2020, legs: [], loc: 'EDDM', home: S.home });
+      if (two) S.jets.push({ ...JSON.parse(JSON.stringify(S.jets[0])), id: 999, reg: 'D-CTST', f: 'phenom-300', v: 1, year: 2020, legs: [], loc: 'EDDM', home: S.home }); if (two && J.crewForJet) S.crew.push(...J.crewForJet(S.jets[1]));
       let overlap = 0;
       for (let h = 0; h < 24 * 30.5 * months; h++) {
         J.advance(1);
@@ -46,7 +46,7 @@ const W = ms => new Promise(r => setTimeout(r, ms));
         }
         for (const j of S.jets) { const L = j.legs; for (let i = 1; i < L.length; i++) { if (L[i].dep < L[i - 1].arr - 1e-6) overlap++; if (L[i].from !== L[i - 1].to) overlap++; } }
       }
-      const res = m => { let x = m.rev + (m.sale || 0); for (const k of ['fuel', 'maint', 'fees', 'crewx', 'hotel', 'cat', 'extra', 'sub', 'storno', 'crew', 'free', 'ovh', 'hangar', 'ins', 'hub', 'lease', 'int', 'dep']) x -= m[k] || 0; return x; };
+      const res = m => { let x = m.rev + (m.sale || 0); for (const k of ['fuel', 'maint', 'fees', 'crewx', 'hotel', 'train', 'hire', 'cat', 'extra', 'sub', 'storno', 'crew', 'free', 'ovh', 'hangar', 'ins', 'hub', 'lease', 'int', 'dep']) x -= m[k] || 0; return x; };
       const rows = S.pl.map(m => ({ m: m.m, res: Math.round(res(m) / 1000), bh: Math.round(m.bh), won: m.won || 0 }));
       return { overlap, rows, avg: Math.round(rows.reduce((a, x) => a + x.res, 0) / Math.max(1, rows.length)), rivals: S.rivals.map(r => r.id + ':' + r.fleet.length) };
     }, two, agg, MONTHS);
