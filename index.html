@@ -38,6 +38,7 @@ select,input,textarea{background:var(--p2);border:1px solid var(--line);border-r
 .spd{display:flex;gap:4px}
 .spd button{min-width:44px;padding:6px 8px;min-height:36px}
 .spd button.on{background:var(--gold);color:#1a1408}
+#tS.on{border-color:var(--gold);color:var(--gold)}#tS{color:var(--mut);border-color:var(--line)}
 #mid{display:grid;grid-template-columns:190px minmax(0,1fr);min-height:0}
 nav{border-right:1px solid var(--line);padding:14px 10px;display:flex;flex-direction:column;gap:4px;background:#0c1528}
 nav button{border:0;color:var(--ink);text-align:left;font-weight:500;font-size:15px;display:flex;justify-content:space-between;gap:8px}
@@ -447,7 +448,7 @@ function genReq(early,ov){
 }
 
 /* ================= WETTBEWERB & KUNDEN ================= */
-const VERSION='0.5',FREE_DAY=1400;
+const VERSION='0.6',FREE_DAY=1400;
 const overhead=()=>12000+6000*S.jets.length+2500*S.jets.reduce((a,j)=>a+C_CREWN[FX[j.f].cls],0);
 const RIVALS=[
   {id:'alp',name:'Alpenglanz Aviation',base:'LSZH',price:1.05,qual:78,punct:.95,cls:[2,3,4],start:['praetor-500','challenger-350','falcon-2000'],txt:'Premium, teuer, sehr pünktlich'},
@@ -545,7 +546,7 @@ function replan(j){
 }
 function delay(j,i,dh){const L=j.legs;L[i].dep+=dh;L[i].arr+=dh;
   for(let k=i+1;k<L.length;k++){const pv=L[k-1],l=L[k];if(gnd(l)){if(l.dep<pv.arr){l.dep=pv.arr;if(l.arr<l.dep)l.arr=l.dep}continue}const need=pv.arr+(gnd(pv)?0:TURN);if(l.dep<need){const s=need-l.dep;l.dep+=s;l.arr+=s}else break}}
-function depart(j,l){l.ck=1;
+function depart(j,l){l.ck=1;if((l.k==='charter'||l.k==='ferry')&&l.from===S.home&&spd&&typeof sndPlane==='function')sndPlane();
   if(l.k==='wait'){if(l.sb&&Math.random()<.3){const days=Math.round((l.arr-l.dep)/24);if(days>=2){const nr=l.dep+24*ri(1,days-1)+ri(-3,3);if(nr>S.t+6)l.early={at:Math.max(S.t+1,nr-rf(6,24)),ret:nr}}}return}
   if(l.k==='stay')return;
   let dh=0,why='';const st=S.strike&&S.t>=S.strike.a&&S.t<S.strike.b&&(APX[l.from].cc==='FR'||APX[l.to].cc==='FR');
@@ -667,6 +668,7 @@ const ACT={
   speed:d=>speed(+d.s),
   view:d=>{ui.view=d.v;draw(1)},
   ap:(d,el)=>{S.ap=el.checked},
+  snd:()=>sndSet(!SND.on),
   quick:d=>{const r=S.reqs.find(x=>x.id==d.r);const b=r&&bestJet(r);if(!b){toast('Kein Jet frei');return}const pr=Math.round(Math.max(b.p.cost+b.p.fix,b.p.jc*.85)*(1+(S.mk??40)/100)/50)*50;if(sendQuote(r,b.j,pr)){toast('Angebot '+eur(pr)+' mit '+b.j.reg);draw(1)}},
   mapsel:d=>{ui.mapSel=ui.mapSel==d.j?null:+d.j;const mi=$('#mapInfo');if(mi)mi.innerHTML=infoHTML();mapJets();document.querySelectorAll('.ft').forEach(e=>e.classList.toggle('on',+e.dataset.j===ui.mapSel))},
   sel:d=>{const id=+d.r;ui.sel=ui.sel===id?null:id;draw(1);if(ui.sel&&innerWidth<1100){const b=$('.bwrap');if(b)b.scrollIntoView({behavior:'smooth',block:'start'})}},
@@ -714,7 +716,7 @@ const ACT={
   neuok:()=>{closeModal();speed(0);S=null;topName=null;showStart()},
   close:()=>closeModal(),
   incdispo:()=>{closeModal();ui.tab='dispo';draw(1)},
-  resume:()=>{if(!saved)return;S=migrate(saved);$('#start').style.display='none';speed(1);draw(1)}
+  resume:()=>{if(!saved)return;S=migrate(saved);sndInit();$('#start').style.display='none';speed(1);draw(1)}
 };
 function deliveryAt(f,v){const t0=S.t+C_LEAD[f.cls]*730;const min=Math.max(0,(Date.UTC(v.from,3,1)-BASE)/3.6e6);return Math.floor(Math.max(t0,min)/24)*24+12}
 
@@ -781,7 +783,7 @@ function jetStatus(j){
 }
 let topName=null;
 function top(){
-  if(topName!==S.name){topName=S.name;$('#top').innerHTML='<div class="co" id="tN"></div><div class="k"><small>Datum (UTC)</small><b class="num" id="tD"></b></div><div class="k"><small>Kontostand</small><b class="num" id="tC"></b></div><div class="k pl"><small>Monat bisher (vor Fixkosten)</small><b class="num" id="tP"></b></div><div class="spd" role="group" aria-label="Spielgeschwindigkeit">'+[[0,'Pause'],[1,'1×'],[3,'3×'],[10,'10×'],[30,'30×']].map(([s,l])=>'<button data-a="speed" data-s="'+s+'">'+l+'</button>').join('')+'</div><label class="row mut" style="font-size:13px;gap:6px;cursor:pointer"><input type="checkbox" id="tAP" data-c="ap" style="min-height:0;width:18px;height:18px">Auto-Pause</label>';$('#tN').textContent=S.name}
+  if(topName!==S.name){topName=S.name;$('#top').innerHTML='<div class="co" id="tN"></div><div class="k"><small>Datum (UTC)</small><b class="num" id="tD"></b></div><div class="k"><small>Kontostand</small><b class="num" id="tC"></b></div><div class="k pl"><small>Monat bisher (vor Fixkosten)</small><b class="num" id="tP"></b></div><div class="spd" role="group" aria-label="Spielgeschwindigkeit">'+[[0,'Pause'],[1,'1×'],[3,'3×'],[10,'10×'],[30,'30×']].map(([s,l])=>'<button data-a="speed" data-s="'+s+'">'+l+'</button>').join('')+'</div><label class="row mut" style="font-size:13px;gap:6px;cursor:pointer"><input type="checkbox" id="tAP" data-c="ap" style="min-height:0;width:18px;height:18px">Auto-Pause</label><div class="row snd" style="gap:6px"><button id="tS" data-a="snd" style="min-height:36px;padding:6px 10px;min-width:82px"></button><input type="range" id="tV" class="hm" min="0" max="100" aria-label="Lautstärke" style="width:90px;min-height:0;padding:0;accent-color:var(--gold)"></div>';$('#tN').textContent=S.name;$('#tV').oninput=e=>sndVol(e.target.value/100);sndUI()}
   const pnl=result(S.cur);$('#tD').textContent=fDT(S.t);const c=$('#tC');c.textContent=eur(S.cash);c.className='num'+(S.cash<0?' bad':'');const pe=$('#tP');pe.textContent=eur(pnl);pe.className='num '+(pnl<0?'bad':'good');
   document.querySelectorAll('.spd button').forEach(b=>b.classList.toggle('on',+b.dataset.s===spd));const ap=$('#tAP');if(ap)ap.checked=!!S.ap;
 }
@@ -916,10 +918,41 @@ function loadLocal(){try{const t=localStorage.getItem('jetsim-save');if(t)saved=
 async function connect(){try{const c=window.claude;if(!c||!c.use)return;db=await c.use('db');const u=await c.use('user');uid=u?await u.id():null;if(!db||!uid){db=null;return}
   const sn=await db.doc('data/users/'+uid+'/save').get();if(sn.exists){const o=JSON.parse(sn.data().json);if(!saved||o.t>=saved.t)saved=o;if(!S)savedInfo()}}catch(e){db=null}}
 
+/* ================= TON ================= */
+// Büro-Kulisse aus zwei Aufnahmen mit zufälligem Startpunkt und Überblendung, Flieger beim Abflug von der Heimatbasis
+const SND={ctx:null,buf:{},on:true,vol:.5,master:null,amb:null,lastPlane:0,ready:false,loading:false};
+try{const o=JSON.parse(localStorage.getItem('es-sound')||'{}');if(o.on!=null)SND.on=o.on;if(o.vol!=null)SND.vol=o.vol}catch(e){}
+function sndSave(){try{localStorage.setItem('es-sound',JSON.stringify({on:SND.on,vol:SND.vol}))}catch(e){}}
+async function sndInit(){
+  if(SND.ctx||SND.loading||!SND.on)return;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;SND.loading=true;
+  try{SND.ctx=new AC();SND.master=SND.ctx.createGain();SND.master.gain.value=SND.vol;SND.master.connect(SND.ctx.destination);
+    await Promise.all(['buero-1','buero-2','flieger'].map(async n=>{const r=await fetch('sound/'+n+'.mp3');const ab=await r.arrayBuffer();SND.buf[n]=await new Promise((res,rej)=>SND.ctx.decodeAudioData(ab,res,rej))}));
+    SND.ready=true;SND.lastPlane=performance.now()-120000;if(SND.on)bedNext();else SND.ctx.suspend()}catch(e){SND.ready=false}
+  SND.loading=false}
+function bedNext(){
+  if(!SND.ready)return;const c=SND.ctx,X=5;
+  const prev=SND.amb&&SND.amb.name,name=prev?(Math.random()<.7?(prev==='buero-1'?'buero-2':'buero-1'):prev):pick(['buero-1','buero-2']);
+  const b=SND.buf[name],len=Math.min(b.duration-.5,rf(35,80)),off=rf(0,Math.max(0,b.duration-len-.2));
+  const src=c.createBufferSource(),g=c.createGain(),t=c.currentTime;src.buffer=b;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.6,t+X);g.gain.setValueAtTime(.6,t+len-X);g.gain.linearRampToValueAtTime(0,t+len);
+  src.connect(g);g.connect(SND.master);src.start(t,off,len);SND.amb={name,src};
+  clearTimeout(SND.tm);SND.tm=setTimeout(bedNext,(len-X)*1000)}
+function sndPlane(force){
+  if(!SND.ready||!SND.on||document.hidden)return;const now=performance.now();if(!force&&now-SND.lastPlane<200000)return;SND.lastPlane=now;
+  const c=SND.ctx,src=c.createBufferSource(),g=c.createGain();src.buffer=SND.buf.flieger;src.playbackRate.value=rf(.95,1.04);g.gain.value=rf(.2,.32);src.connect(g);
+  let out=g;if(c.createStereoPanner){const p=c.createStereoPanner();p.pan.value=rf(-.5,.5);g.connect(p);out=p}out.connect(SND.master);src.start()}
+function sndSet(on){SND.on=on;sndSave();if(on){if(!SND.ctx)sndInit();else{SND.ctx.resume();if(!SND.amb)bedNext()}}else if(SND.ctx)SND.ctx.suspend();sndUI()}
+function sndVol(v){SND.vol=v;sndSave();if(SND.master)SND.master.gain.setTargetAtTime(v,SND.ctx.currentTime,.1)}
+function sndUI(){const b=$('#tS');if(b){b.textContent=SND.on?'Ton an':'Ton aus';b.classList.toggle('on',SND.on)}const v=$('#tV');if(v)v.value=Math.round(SND.vol*100)}
+document.addEventListener('visibilitychange',()=>{if(!SND.ctx)return;if(document.hidden)SND.ctx.suspend();else if(SND.on)SND.ctx.resume()});
+document.addEventListener('pointerdown',()=>{if(S&&SND.on&&!SND.ctx)sndInit()});
+// gelegentlich ein fremder Jet, wenn länger keiner der eigenen von der Basis gestartet ist
+setInterval(()=>{if(S&&SND.ready&&performance.now()-SND.lastPlane>480000&&Math.random()<.08)sndPlane(true)},10000);
+
 /* ================= START & SCHLEIFE ================= */
 function showStart(){$('#start').style.display='flex';$('#ver').textContent=VERSION;const sel=$('#sBase');const g={};AP.forEach(a=>{(g[a.cc]=g[a.cc]||[]).push(a)});
   sel.innerHTML=Object.keys(g).map(cc=>'<optgroup label="'+CC[cc]+'">'+g[cc].map(a=>'<option value="'+a.icao+'" '+(a.icao==='EDFE'?'selected':'')+'>'+esc(a.city)+' – '+esc(a.name)+' ('+a.icao+', '+nf.format(a.rwy)+' m)</option>').join('')+'</optgroup>').join('');savedInfo()}
-$('#sGo').onclick=()=>{const n=$('#sName').value.trim()||'Executive Jets';newGame(n,$('#sBase').value);S.month=curMonth(0);$('#start').style.display='none';ui.tab='dash';speed(1);draw(1);save(true)};
+$('#sGo').onclick=()=>{const n=$('#sName').value.trim()||'Executive Jets';newGame(n,$('#sBase').value);S.month=curMonth(0);sndInit();$('#start').style.display='none';ui.tab='dash';speed(1);draw(1);save(true)};
 let spd=0;const RATE={0:0,1:1/15,3:1/5,10:1/1.5,30:2};
 function speed(s){spd=s;if(S)top()}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const f=ACT[b.dataset.a];if(f){e.preventDefault();f(b.dataset,b)}});
@@ -938,7 +971,7 @@ let rsz=0;addEventListener('resize',()=>{clearTimeout(rsz);rsz=setTimeout(()=>{m
 fetch('map.json').then(r=>r.json()).then(m=>{MAP=m;if(S&&ui.tab==='dash')draw(1)}).catch(()=>{});
 const boot=d=>{if(d&&d.jets){S=migrate(d);$('#start').style.display='none';speed(1);draw(1)}else{loadLocal();showStart()}connect()};
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??null);
-window.__jet={get S(){return S},advance,plan,sendQuote,answer,calc,rivalBids,FAM,AP,ui,draw};
+window.__jet={get S(){return S},advance,plan,sendQuote,answer,calc,rivalBids,FAM,AP,ui,draw,SND};
 }
 </script>
 </body>

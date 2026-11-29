@@ -32,6 +32,10 @@ Direkt per Doppelklick (`file://`) lädt die Live-Karte nicht, weil der Browser 
 | `map.json` | projizierte Küstenlinien für die Live-Karte (Natural Earth, Public Domain) |
 | `img/` | Jet-, Kabinen- und Szenenbilder |
 
+## Ton
+
+Die Geräusche in `sound/` (Büro-Kulisse und Flieger) sind lizenzfreie Aufnahmen, für das Spiel gekürzt, angeglichen und komprimiert.
+
 ## Hinweise
 
 Die Flugzeugdaten (Reichweite, Verbrauch, Preise) sind Richtwerte auf Basis von Herstellerangaben. Hersteller- und Modellnamen gehören ihren jeweiligen Eigentümern. Die Bilder sind KI-generiert und zeigen keine echten Lackierungen.

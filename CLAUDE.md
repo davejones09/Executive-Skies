@@ -82,6 +82,13 @@ Bewährt hat sich ein Bot, der über mehrere Spielmonate Angebote abgibt. Dabei 
 - Kabinen: `img/kabine-<klasse>.webp`, Szenen: `startscreen`, `hangar`, `fbo-lounge`, `ops-center`.
 - Noch ohne Bild (Silhouette): Cessna (`citation-m2`, `citation-cj3`, `citation-cj4`, `citation-latitude`, `citation-longitude`, `citation-sovereign`, `citation-x`) und Bombardier (`learjet-75`, `challenger-350`, `challenger-650`, `global-6500`, `global-7500`). Fertige Bilder in `IMGS` eintragen.
 
+## Ton
+
+- Abschnitt `TON` in `index.html`: Web Audio, startet erst nach dem ersten Klick (`sndInit`), Einstellung in localStorage `es-sound`.
+- `sound/buero-1.mp3`, `sound/buero-2.mp3`: Kulisse, abwechselnd ab zufälliger Stelle mit 5 s Überblendung (`bedNext`).
+- `sound/flieger.mp3`: bei Abflug eines eigenen Jets von `S.home` (Hook in `depart`), Sperre ca. 3,3 min; nach 8 min ohne Flieger gelegentlich ein fremder.
+- Neue Sounds vorher mit ffmpeg kürzen, auf etwa −24 LUFS angleichen, 80 kbps MP3.
+
 ## Fahrplan
 
 - **B2:** Disponent mit Regeln (Mindestmarge, max. Leerflug, Aufschlag, Ad-hoc, Stammkunden zuerst); Grundsatz aus Flaggschiff: Automatisierung nur mit angestelltem Personal, jede Effizienz-Regel hat auch einen Nachteil. Dazu Kundenbeschwerden, Konjunktur, Fachmagazin-Bewertungen.
