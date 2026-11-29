@@ -141,7 +141,7 @@ Die neueste Version steht am Ende. Jede Version baut auf der vorherigen auf; Spi
 
 - Kundenbudgets streuen weiter, VIPs zahlen teils deutlich über Markt, Ad-hoc-Kunden rund 8 % mehr.
 
-## v0.10 · Volle Flotte im Bild · aktuell
+## v0.10 · Volle Flotte im Bild
 
 *Jeder Jet hat jetzt sein eigenes Bild, und du wählst deinen ersten Flieger selbst.*
 
@@ -156,7 +156,27 @@ Die neueste Version steht am Ende. Jede Version baut auf der vorherigen auf; Spi
 
 - Die Zahl am Dispo-Tab zählt nur noch Anfragen, die du mit einem deiner Jets fliegen kannst.
 
+## v0.11 · Hubs mit Gewicht · aktuell
+
+*Teil A des großen Updates „Basis, Crew & Technik“: Wo deine Hubs liegen, macht jetzt einen echten Unterschied.*
+
+**NEU**
+
+- Anfragen ab Hub: Rund ein Drittel der allgemeinen Anfragen startet direkt an deinen Hubs oder im Umkreis von 100 km, dazu Flüge zurück zum Hub. In der Dispo stehen sie mit „ab Hub“ oder „zum Hub“ oben.
+- Crew-Übernachtungen: Deine Crews wohnen an der Basis ihres Jets. Bleibt ein Jet über Nacht woanders, kosten Hotel und Spesen je nach Crewgröße und Stadt. Der Kalkulator zeigt die Übernachtungen als eigene Zeile.
+- Hub-Größen: klein (2 Hangarplätze), mittel (5) und groß (10), ausbaubar. Jets ohne Hangarplatz stehen draußen, kosten Parkgebühren und fallen im Winter häufiger aus.
+- FBO-Lounge als Ausbau: Kunden ab diesem Hub zahlen etwa 5 % mehr, Stammkunden werden nach jedem Abflug etwas zufriedener.
+- Regionale Stammkunden: Jeder neue Hub bringt 2–3 eigene Stammkunden aus der Region mit.
+- Neues Kopfbild im Bereich Hubs.
+
+**BALANCE**
+
+- Betriebsgemeinkosten sinken auf 10.000 € + 4.500 € pro Jet + 2.500 € pro Pilot, weil Übernachtungen jetzt einzeln anfallen.
+
 ## Als Nächstes geplant
+
+- Teil B: Crews mit Musterberechtigungen, Dienstplan und Personalmarkt.
+- Teil C: Wartung mit Checks, Wartungshangar und zustandsabhängigen Ausfällen.
 
 - B2: Disponent mit Regeln (auch: alle Leerflüge automatisch als Empty Leg anbieten), Kundenbeschwerden, Konjunktur, Fachmagazin-Bewertungen.
 - Phase 2: Crews mit Musterberechtigungen und Dienstplänen, Wartung mit Checks, AOC und CAMO.
