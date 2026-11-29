@@ -50,6 +50,7 @@ Alles steckt in `index.html` (CSS + ein `<script>`-Block). Die Abschnitte im Scr
 - **Umsatz** zählt in der GuV erst beim Fliegen (`rev` am letzten Charter-Leg), Geld kommt bei Zusage aufs Konto.
 - **Konkurrenz:** Die vier KI-Betreiber bieten nur, wenn ein Jet passt und frei in der Nähe steht (max. 1.600 km). Dazu bieten oft „andere Anbieter“ ohne Namen. Der Kunde wählt mit `decide()`: effektiver Preis `offerEff` = Preis × (1 − Boni aus `offerParts`: Klasse, Anreise `d0`, Ruf/Pünktlichkeit, Heimatmarkt 350 km, schnelle Antwort), gewichtet nach Kundentyp (`DW`), dazu weiches Budget `budOk` (ab +25 % sicher abgelehnt). Absagegrund aus `lossWhy`. Wäre unser Angebot nur am Budget gescheitert, kommt mit Wahrscheinlichkeit `HAGGLE[Kundentyp]` ein Gegenangebot (`counter` → Meldung Typ `counter`, `counterDone`, Buchung über `win`). In den ersten 3 Monaten Neukunden-Anfragen ohne Konkurrenz (`r.intro`). Anfragen ohne unser Angebot gehen beim Ablauf an die Konkurrenz (`settleLost`).
 - **Stammkunden:** Ruf 0–100. Pünktlich +3, verspätet (> 1 h) −6×Anspruch, Subcharter −4, Storno −15, Wunsch erfüllt +4/abgelehnt −3. Ab 80 Direktanfragen, unter 25 Abwanderung zur Konkurrenz, ab 40 Rückkehr. Kunden mit hohem Anspruch vergleichen monatlich die Pünktlichkeit mit der Konkurrenz.
+- **Start:** Drei Startjets in `STARTERS` (Phenom 100, Citation M2, HondaJet, Wert ca. 1,5–2 Mio. €, Rest bis 3 Mio. € als Kapital). Firmenname zufällig aus `NM1`/`NM2` (`randName`).
 - **Spielstand-Kompatibilität:** Bei Strukturänderungen `S.v` erhöhen und `migrate()` erweitern. Alte Spielstände müssen ladbar bleiben.
 
 ### Balance (Stand v0.9)
@@ -81,7 +82,8 @@ Bewährt hat sich ein Bot, der über mehrere Spielmonate Angebote abgibt. Dabei 
 - Jets: `img/<familie>.webp`, freigestellt (echte Transparenz), 3/4-Ansicht von vorn, weiß mit champagnergoldenem Zierstreifen, ohne Logos und Schrift.
 - GPT liefert manchmal ein **aufgemaltes** Schachbrettmuster statt Transparenz. Dann lieber mit „plain pure white background“ neu erstellen lassen. Weißer Hintergrund lässt sich sauber entfernen.
 - Kabinen: `img/kabine-<klasse>.webp`, Szenen: `startscreen`, `hangar`, `fbo-lounge`, `ops-center`.
-- Noch ohne Bild (Silhouette): Cessna (`citation-m2`, `citation-cj3`, `citation-cj4`, `citation-latitude`, `citation-longitude`, `citation-sovereign`, `citation-x`) und Bombardier (`learjet-75`, `challenger-350`, `challenger-650`, `global-6500`, `global-7500`). Fertige Bilder in `IMGS` eintragen.
+- Alle 32 Jet-Familien haben ein Bild. Neue Familien: Bild nach `img/<familie>.webp` und in `IMGS` eintragen.
+- Kabinen je Klasse über `CAB` (`very-light`, `light`, `midsize`, `super-midsize`, `large`, `ultra-long-range`, `vip-airliner`).
 
 ## Ton
 

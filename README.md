@@ -1,6 +1,6 @@
 # Executive Skies
 
-**Private Jet Operations** – eine Wirtschaftssimulation, in der du deinen eigenen Privatjet-Charterbetreiber aufbaust. Du startest mit einem gebrauchten Phenom 100 und rund 3 Mio. € und baust die Flotte bis zu Lineage 1000, Global 7500 oder BBJ aus.
+**Private Jet Operations** – eine Wirtschaftssimulation, in der du deinen eigenen Privatjet-Charterbetreiber aufbaust. Du startest mit einem gebrauchten Very-Light-Jet deiner Wahl (Phenom 100, Citation M2 oder HondaJet) und zusammen rund 3 Mio. € und baust die Flotte bis zu Lineage 1000, Global 7500 oder BBJ aus.
 
 ## Spielen
 
