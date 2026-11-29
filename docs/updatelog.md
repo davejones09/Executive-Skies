@@ -254,7 +254,7 @@ Die neueste Version steht am Ende. Jede Version baut auf der vorherigen auf; Spi
 - Fehlermeldungen nennen den echten Grund, z. B. „Crew-Dienstzeit über 13 h“ oder „Leerflug über Reichweite“.
 - Im Check-Fenster steht für jede Werft der früheste mögliche Termin, mit „Übernehmen“-Knopf.
 
-## v0.16 · Rückflug und Kalkulator am Plan · aktuell
+## v0.16 · Rückflug und Kalkulator am Plan
 
 *Kein Jet bleibt mehr aus Versehen irgendwo stehen, und beim Kalkulieren bleibt der Umlaufplan im Blick.*
 
@@ -266,6 +266,15 @@ Die neueste Version steht am Ende. Jede Version baut auf der vorherigen auf; Spi
 - Der Kalkulator öffnet als Spalte rechts neben der Dispo, der Umlaufplan mit der Vorschau bleibt sichtbar. Ein Klick auf einen anderen Jet im Plan wechselt den Kalkulator mit.
 - Auf dem Handy kommt der Kalkulator von unten und lässt sich mit „Plan ansehen“ einklappen.
 - Der Startpreis im Kalkulator folgt der Schnellangebot-Einstellung (Markt oder Kosten).
+
+## v0.16.1 · Zoom im Umlaufplan · aktuell
+
+**NEU**
+
+- Zoom-Knöpfe „−“ und „+“ im Umlaufplan mit sieben Stufen, von über einem Monat auf einen Blick bis zu einzelnen Stunden. Woche und Monat bleiben als Schnellwahl.
+- Zoomen mit Strg + Mausrad oder Touchpad-Geste (um die Stelle unter dem Mauszeiger) und auf dem Handy mit zwei Fingern.
+- Die Beschriftung passt sich an: Tage, alle 6 Stunden oder alle 2 Stunden. Breite Flugbalken zeigen zusätzlich die Abflugzeit.
+- Die Zoomstufe bleibt auf dem Gerät gespeichert.
 
 ## Als Nächstes geplant
 
