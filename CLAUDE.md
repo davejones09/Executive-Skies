@@ -104,7 +104,7 @@ Bewährt hat sich ein Bot, der über mehrere Spielmonate Angebote abgibt. Dabei 
 
 ## Fahrplan
 
-- **Nächstes Update (vorgemerkt):** Einstellungen samt Speichern bekommen einen eigenen Reiter (Ton, Zoom, Schnellangebot, Auto-Pause, Speichern/Export/Import, Tutorial neu starten). Dazu Empty Legs als eigener Punkt in der Statistik (eigene GuV-Zeile für Empty-Leg-Umsatz, angeboten/gebucht/verfallen).
+- **Nächstes Update (vorgemerkt):** Einstellungen samt Speichern bekommen einen eigenen Reiter (Ton, Zoom, Schnellangebot, Auto-Pause, Speichern/Export/Import, Tutorial neu starten). Dazu Empty Legs als eigener Punkt in der Statistik (eigene GuV-Zeile für Empty-Leg-Umsatz, angeboten/gebucht/verfallen). Auf der Live-Karte sichtbar machen, wenn ein Jet ein gebuchtes Empty Leg mit Kunden fliegt.
 - **B2:** Disponent mit Regeln (Mindestmarge, max. Leerflug, Aufschlag, Ad-hoc, Stammkunden zuerst); Grundsatz aus Flaggschiff: Automatisierung nur mit angestelltem Personal, jede Effizienz-Regel hat auch einen Nachteil. Dazu Kundenbeschwerden, Konjunktur, Fachmagazin-Bewertungen.
 - **Später:** PWA fürs iPhone (App-Icon nötig), drei Speicherplätze, Schwierigkeitsgrade, Code in `js/` und `css/` aufteilen.
 - **Phase 2:** AOC/CAMO (Crews und Wartung sind seit v0.12/v0.13 drin).
