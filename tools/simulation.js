@@ -39,6 +39,7 @@ const W = ms => new Promise(r => setTimeout(r, ms));
       let overlap = 0;
       for (let h = 0; h < 24 * 30.5 * months; h++) {
         J.advance(1);
+        if (h % 24 === 0 && J.mxAuto) for (const j of S.jets) { const st = J.mxState(j); if (st.aSoon) J.mxAuto(j, 'a'); if (st.cSoon) J.mxAuto(j, 'c'); }
         for (const r of S.reqs) {
           if (r.q) continue; let best = null;
           for (const j of S.jets) { const pl = J.plan(j, r); if (pl.ok && pl.cost + pl.fix < r.mkt * agg * .97 && (!best || pl.cost < best[1].cost)) best = [j, pl]; }

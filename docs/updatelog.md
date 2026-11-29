@@ -173,7 +173,7 @@ Die neueste Version steht am Ende. Jede Version baut auf der vorherigen auf; Spi
 
 - Betriebsgemeinkosten sinken auf 10.000 € + 4.500 € pro Jet + 2.500 € pro Pilot, weil Übernachtungen jetzt einzeln anfallen.
 
-## v0.12 · Crews · aktuell
+## v0.12 · Crews
 
 *Teil B des großen Updates „Basis, Crew & Technik“: Hinter jedem Flug stehen jetzt echte Menschen.*
 
@@ -189,9 +189,26 @@ Die neueste Version steht am Ende. Jede Version baut auf der vorherigen auf; Spi
 - Mit etwas Glück tauchen die Top-Piloten Emil und Julia auf dem Personalmarkt auf.
 - Neue Jets melden, dass sie eine Crew brauchen. In der Dispo steht „Crew fehlt“ am Jet.
 
+## v0.13 · Wartung · aktuell
+
+*Teil C und Abschluss des großen Updates „Basis, Crew & Technik“: Jets wollen gepflegt werden.*
+
+**NEU**
+
+- Neuer Bereich „Wartung“: technischer Zustand je Jet, kleiner Check alle 200 Flugstunden (1–1,5 Tage) und großer Check einmal im Jahr (6–20 Tage je nach Klasse).
+- Checks planst du selbst: Werft, Tag und Uhrzeit wählen, Kosten und nötige Leerflüge siehst du vorher. Im Umlaufplan erscheinen sie als graue Blöcke und lassen sich vor Beginn absagen.
+- Werften: zehn externe Betriebe in Europa, dazu der eigene Wartungshangar als Hub-Ausbau. Dort sind Checks 30 % günstiger, und Ausfälle sind schneller repariert.
+- Ausfälle hängen am Zustand: Gepflegte Jets fallen seltener aus, überfällige doppelt so oft. Ein Ausfall weit weg vom Hub dauert länger und kostet mehr.
+- Meldungen, wenn ein Check bald fällig oder überfällig ist. Rote Zahl am Wartungs-Tab.
+- Nach dem großen Check ist der Jet wie frisch, auch sein Wert steigt.
+
+**BALANCE**
+
+- Die Wartungsrücklage pro Flugstunde sinkt um 35 %, weil die Checks jetzt einzeln bezahlt werden.
+
 ## Als Nächstes geplant
 
-- Teil C: Wartung mit Checks, Wartungshangar und zustandsabhängigen Ausfällen.
+- AOC und CAMO: Behörde, Audits, Genehmigungen.
 
 - B2: Disponent mit Regeln (auch: alle Leerflüge automatisch als Empty Leg anbieten), Kundenbeschwerden, Konjunktur, Fachmagazin-Bewertungen.
 - Phase 2: Crews mit Musterberechtigungen und Dienstplänen, Wartung mit Checks, AOC und CAMO.
