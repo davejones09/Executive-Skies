@@ -60,7 +60,7 @@ Die neueste Version steht am Ende. Jede Version baut auf der vorherigen auf; Spi
 - Crew-Dienstzeit höchstens 13 Stunden, danach 10 Stunden Ruhe.
 - Freelance-Crew ab dem 17. Einsatztag im Monat.
 
-## v0.5 · Konkurrenz und Stammkunden · aktuell
+## v0.5 · Konkurrenz und Stammkunden
 
 *Der Markt lebt: vier Betreiber kämpfen um dieselben Kunden, und gute Arbeit spricht sich herum.*
 
@@ -85,6 +85,17 @@ Die neueste Version steht am Ende. Jede Version baut auf der vorherigen auf; Spi
 - Freelance-Crew ab dem 16. Einsatztag, 1.400 € pro Pilot und Tag.
 - Etwas weniger allgemeine Anfragen, dazu die Anfragen der Stammkunden.
 - Ziel: Ein Bot, der alles knapp unter Marktpreis anbietet, verdient mit einem oder zwei Jets im Schnitt rund 25.000 € im Monat, mit deutlichen Ausschlägen durch Ausfälle.
+
+## v0.6 · Ton an · aktuell
+
+*Im Büro ist jetzt etwas los.*
+
+**NEU**
+
+- Büro-Kulisse im Hintergrund aus zwei Aufnahmen. Sie wechseln sich ab, starten an zufälligen Stellen und blenden weich über, damit keine Schleife auffällt.
+- Startet einer deiner Jets von der Heimatbasis, hört man ihn gedämpft durchs Fenster, höchstens alle paar Minuten. Ab und zu fliegt auch ein fremder Jet vorbei.
+- Knopf „Ton an/aus“ und Lautstärkeregler in der Kopfleiste. Die Einstellung bleibt gespeichert.
+- Der Ton startet erst nach dem ersten Klick und pausiert, wenn der Tab im Hintergrund ist.
 
 ## Als Nächstes geplant
 
