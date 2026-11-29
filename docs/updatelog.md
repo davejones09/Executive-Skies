@@ -1,0 +1,93 @@
+# Updatelog
+
+*Executive Skies · Private Jet Operations · Stand 29. November 2026*
+
+Die neueste Version steht am Ende. Jede Version baut auf der vorherigen auf; Spielstände werden beim Update automatisch übernommen.
+
+## v0.1 · Erster spielbarer Kern
+
+*Der Grundstein: ein eigener Charter-Betreiber mit einem gebrauchten Phenom 100.*
+
+**NEU**
+
+- Start mit frei wählbarer Heimatbasis aus 70 echten Flughäfen, einem Phenom 100 (Baujahr 2010) und Betriebskapital, zusammen rund 3 Mio. €.
+- 32 Jet-Familien mit über 60 Varianten von Embraer, Cessna, Honda, Pilatus, Bombardier, Gulfstream, Dassault, Airbus und Boeing.
+- Jetmarkt mit Neubestellung und Lieferzeit, Gebrauchtmarkt (Baujahr, Stunden, Zustand) und Leasing.
+- Charteranfragen mit Prüfung von Sitzen, Reichweite und Pistenlänge; Jets bleiben nach dem Flug am Zielort stehen.
+- Weitere Hubs eröffnen, Kredit aufnehmen, monatliche Gewinn- und Verlustrechnung mit Abschreibung.
+- Speichern im Browser, Export und Import.
+
+## v0.2 · Dispo-Board, Kalkulator und Live-Karte
+
+*Aus der Liste wird eine Leitstelle.*
+
+**NEU**
+
+- Umlaufplan als Zeitleiste über sieben Tage, Anfragen per Ziehen oder Antippen einplanen.
+- Angebots-Kalkulator mit allen Kosten, Fixkostenanteil und Aufschlag; Kunden antworten mit Zusage oder Absage samt Grund.
+- Live-Karte mit fliegenden Jets in Europa und weltweit.
+- Saisons und Großevents (WEF, Cannes, Monaco, Wimbledon, Salzburger Festspiele, Oktoberfest, Abu Dhabi, Silvester in den Alpen).
+- Ereignisse: technische Ausfälle, Wetter, Fluglotsenstreiks, Kerosinpreis, Sonderwünsche.
+
+## v0.3 · Tempo und parallele Angebote
+
+*Mehr Überblick, mehr Ruhe, mehr Angebote.*
+
+**NEU**
+
+- Flottenkacheln unter der Karte, Standort und Status immer im Blick.
+- Mehrere Angebote gleichzeitig, auch für denselben Jet; Schnellangebot mit dem letzten Aufschlag.
+- Auto-Pause bei wichtigen Meldungen.
+
+**GEÄNDERT**
+
+- Langsamere Zeit: 1× entspricht einer Spielstunde in 15 Sekunden.
+
+## v0.4 · Lückenplanung und Standby
+
+*Aufträge passen in jede Lücke, Leerflüge plant das Spiel selbst.*
+
+**NEU**
+
+- Aufträge werden in freie Lücken eingeschoben, Leerflüge entstehen automatisch und werden bei jeder Änderung neu berechnet.
+- Hin- und Rückflug als getrennte Termine oder mit bezahltem Standby; früherer Rückflug mit 50 % Erstattung der ungenutzten Standby-Tage.
+- „Meine Angebote“ mit Verlauf und Zusagequote.
+- Lückenfüller-Anfragen und realistische Vorlaufzeiten.
+- Name „Executive Skies“, GitHub-Repository und GitHub Pages.
+
+**BALANCE**
+
+- Crew-Dienstzeit höchstens 13 Stunden, danach 10 Stunden Ruhe.
+- Freelance-Crew ab dem 17. Einsatztag im Monat.
+
+## v0.5 · Konkurrenz und Stammkunden · aktuell
+
+*Der Markt lebt: vier Betreiber kämpfen um dieselben Kunden, und gute Arbeit spricht sich herum.*
+
+**NEU**
+
+- Vier KI-Betreiber: Alpenglanz Aviation (Zürich, Premium), Jetwise (Berlin, Billiganbieter), Riviera Wings (Nizza, im Sommer aggressiv) und Northstar Executive (Farnborough, Großflotte). Sie bieten nur, wenn sie einen passenden Jet in der Nähe frei haben, wachsen oder schrumpfen nach Erfolg und kaufen Jets dazu.
+- Dazu kleinere Anbieter ohne Namen, wie im echten, zersplitterten Markt.
+- Absagen nennen den Gewinner, etwa „Jetwise war günstiger (ca. 7.900 €)“. Der Kalkulator zeigt, wer gerade einen Jet in der Nähe hat.
+- Neuer Bereich „Wettbewerb“ mit Rangliste (Flotte, Aufträge, Marktanteil, Umsatz, Ruf, Pünktlichkeit).
+- 20 Stammkunden mit Heimatflughafen, Lieblingszielen, Wunschklasse und Anspruch an Pünktlichkeit. Ihr Ruf steigt mit pünktlichen Flügen und erfüllten Wünschen und sinkt bei Verspätung, Subcharter und Storno.
+- Ab Ruf 80 schicken Stammkunden Direktanfragen ohne Konkurrenz. Unter 25 wechseln sie zur Konkurrenz und kommen erst bei besserem Ruf zurück.
+- Kunden mit hohem Anspruch vergleichen deine Pünktlichkeit mit der der Konkurrenz.
+- Neuer Bereich „Kunden“ mit Ruf, Umsatz und Vorlieben jedes Stammkunden.
+- Branchen-Newsletter mit Marktbericht, Neuigkeiten der Konkurrenz, Events und Kerosinpreis.
+- Technischer Ausfall im eigenen Fenster mit allen betroffenen Aufträgen; die Zeit hält dabei an.
+- Warnung mit Pause, wenn die Kasse für die Fixkosten zum Monatsende nicht reicht.
+- Versionsnummer auf dem Startbildschirm.
+
+**BALANCE**
+
+- Neue Betriebsgemeinkosten für Ops-Leitstelle, Wartungsorganisation, Verwaltung und Simulatortraining: 12.000 € plus 6.000 € pro Jet plus 2.500 € pro Pilot und Monat.
+- Freelance-Crew ab dem 16. Einsatztag, 1.400 € pro Pilot und Tag.
+- Etwas weniger allgemeine Anfragen, dazu die Anfragen der Stammkunden.
+- Ziel: Ein Bot, der alles knapp unter Marktpreis anbietet, verdient mit einem oder zwei Jets im Schnitt rund 25.000 € im Monat, mit deutlichen Ausschlägen durch Ausfälle.
+
+## Als Nächstes geplant
+
+- B2: Disponent mit Regeln, Kundenbeschwerden, Konjunktur, Fachmagazin-Bewertungen.
+- Phase 2: Crews mit Musterberechtigungen und Dienstplänen, Wartung mit Checks, AOC und CAMO.
+- App-Version für das iPhone (PWA), drei Speicherplätze.
