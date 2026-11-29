@@ -241,7 +241,7 @@ Die neueste Version steht am Ende. Jede Version baut auf der vorherigen auf; Spi
 
 - Das Schnellangebot rechnet standardmäßig mit 100 % vom Marktwert. Wer „% auf Vollkosten“ eingestellt hat, behält seine Einstellung.
 
-## v0.15.2 · Fehlerbehebung Dienstzeit · aktuell
+## v0.15.2 · Fehlerbehebung Dienstzeit
 
 *Checks und Aufträge scheitern nicht mehr an nächtlichen Leerflügen.*
 
@@ -253,6 +253,19 @@ Die neueste Version steht am Ende. Jede Version baut auf der vorherigen auf; Spi
 
 - Fehlermeldungen nennen den echten Grund, z. B. „Crew-Dienstzeit über 13 h“ oder „Leerflug über Reichweite“.
 - Im Check-Fenster steht für jede Werft der früheste mögliche Termin, mit „Übernehmen“-Knopf.
+
+## v0.16 · Rückflug und Kalkulator am Plan · aktuell
+
+*Kein Jet bleibt mehr aus Versehen irgendwo stehen, und beim Kalkulieren bleibt der Umlaufplan im Blick.*
+
+**NEU**
+
+- Nach einer Zusage, bei der der Jet außerhalb seiner Basis endet und danach nichts geplant ist, fragt das Spiel: zurück zur Basis (mit Leerflugkosten), vor Ort bleiben oder für diesen Jet immer automatisch zurück. Ohne Antwort bis zur Landung fliegt er zurück.
+- Kommt danach noch ein Anschlussauftrag, fällt der Rückflug automatisch weg.
+- Rückflug in der Dispo antippen und streichen, Schalter „Nach letztem Auftrag automatisch zur Basis“ in der Flotte.
+- Der Kalkulator öffnet als Spalte rechts neben der Dispo, der Umlaufplan mit der Vorschau bleibt sichtbar. Ein Klick auf einen anderen Jet im Plan wechselt den Kalkulator mit.
+- Auf dem Handy kommt der Kalkulator von unten und lässt sich mit „Plan ansehen“ einklappen.
+- Der Startpreis im Kalkulator folgt der Schnellangebot-Einstellung (Markt oder Kosten).
 
 ## Als Nächstes geplant
 
