@@ -206,7 +206,7 @@ Die neueste Version steht am Ende. Jede Version baut auf der vorherigen auf; Spi
 
 - Die Wartungsrücklage pro Flugstunde sinkt um 35 %, weil die Checks jetzt einzeln bezahlt werden.
 
-## v0.14 · Eigener Ersatzjet · aktuell
+## v0.14 · Eigener Ersatzjet
 
 *Bei einem Ausfall springt zuerst die eigene Flotte ein.*
 
@@ -216,6 +216,17 @@ Die neueste Version steht am Ende. Jede Version baut auf der vorherigen auf; Spi
 - Ist der gewählte Ersatzjet bei der Entscheidung nicht mehr frei, kommt eine neue Meldung mit den aktuellen Möglichkeiten.
 - Gleiche oder größere Klasse kostet keinen Ruf, ein kleinerer Ersatzjet −2 beim Stammkunden. Der Umsatz bleibt bei dir.
 - In der Dispo lässt sich jeder gebuchte, noch nicht begonnene Charter auf einen anderen eigenen Jet umlegen. Der Betrag daneben zeigt Mehrkosten minus Ersparnis.
+
+## v0.15 · Tutorial und Sales · aktuell
+
+*Katharina Brenner, Head of Operations, zeigt Neulingen, wie das Geschäft läuft.*
+
+**NEU**
+
+- Tutorial in 13 Schritten: von der Karte über die erste Anfrage, den Kalkulator und das erste Angebot bis zu Umlauf, Crew, Wartung, Hubs und Finanzen. Die wichtigen Stellen werden hervorgehoben, bei den Mitmach-Schritten probierst du es selbst. Die Zeit steht dabei still.
+- Auf dem Startbildschirm „Mit Tutorial starten“, später jederzeit über das „?“ in der Kopfleiste. Überspringen geht immer.
+- Neue Bürostelle „Sales & Charter“ (4.500 €/Monat) im Bereich Crew. Mit ihr kannst du in der Dispo einschalten, dass Leerflüge 24–96 Stunden vor Abflug automatisch als Empty Leg angeboten werden, zum eingestellten Prozentsatz vom Marktwert.
+- Nachteil: Automatisch angebotene Leerflüge liegen fest wie von Hand angebotene.
 
 ## Als Nächstes geplant
 
