@@ -316,7 +316,7 @@ Die neueste Version steht am Ende. Jede Version baut auf der vorherigen auf; Spi
 - Während eines Checks steht der Jet blau auf der Karte mit „Wartung bis …“, statt als Leerflug zu fliegen.
 - Status in Übersicht und Dispo: „Wartung (kleiner/großer Check) in … bis …“, Wartungsblöcke im Umlaufplan blau mit eigener Legende.
 
-## v0.18 · Spielstände und Spielmodus · aktuell
+## v0.18 · Spielstände und Spielmodus
 
 *Drei Speicherplätze und ein Modus für kürzere Spielsessions.*
 
@@ -331,6 +331,23 @@ Die neueste Version steht am Ende. Jede Version baut auf der vorherigen auf; Spi
 - Der bisherige Spielstand liegt automatisch in Platz 1 und läuft als „Realistisch“ weiter.
 - „Neues Spiel“ in den Einstellungen speichert den laufenden Stand und führt zur Spielstand-Übersicht.
 - Import lädt in den aktuellen Speicherplatz.
+
+## v0.19 · App-Icon, Absagen und Crew-Entwicklung · aktuell
+
+*Anfragen lassen sich ablehnen oder vermitteln, der Ruf bewegt sich wöchentlich und Crews werden mit der Zeit besser.*
+
+**NEU**
+
+- App-Icon: Goldjet auf Nachtblau, als Tab-Icon und für „Zum Home-Bildschirm“ auf dem iPhone (mit Manifest, startet ohne Browserleiste).
+- Jede Anfrage hat „Höflich ablehnen“ und „Vermitteln“. Ablehnen kostet bei Neukunden nichts, bei Stammkunden ab der 2. Absage pro Woche Ruf (−1, ab der 3. −3).
+- Vermitteln: Der Kunde bekommt einen Partnerbetreiber, das kostet 1,5 % vom Marktwert (300–2.500 €, eigene GuV-Zeile). Stammkunden geben Ruf +2 (bis zu drei Vermittlungen pro Woche), Neukunden melden sich manchmal mit einer „Dankeschön“-Anfrage ohne Konkurrenz.
+- Crews sammeln Erfahrung: Nach 300–450 Flugstunden gibt es eine Chance auf einen weiteren Stern, zufriedene Crews lernen schneller. Ein Balken unter den Sternen zeigt den Fortschritt.
+- Mit dem neuen Stern wünscht sich die Person mehr Gehalt. Ablehnen kostet deutlich Zufriedenheit.
+- Kapitäns-Upgrade: Copiloten mit 3.000 h und 3 Sternen lassen sich für 12.000 € in 6–9 Tagen zum Kapitän ausbilden.
+
+**VERBESSERT**
+
+- Der Ruf bewegt sich wöchentlich statt nur zum Monatsende: Der Pünktlichkeitsvergleich mit der Konkurrenz läuft jede Woche in kleineren Schritten. In der Kundenliste zeigt ein Pfeil die Veränderung der laufenden (oder letzten) Woche.
 
 ## Als Nächstes geplant
 
