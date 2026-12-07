@@ -16,11 +16,13 @@
    1 Jet  · Preis 94 %   aggressiv, ein Jet
    1 Jet  · Preis 100 %  Marktpreis, ein Jet
    2 Jets · Preis 94 %   aggressiv, zweiter Jet (Phenom 300E) dazu
+ Der Bot plant Checks automatisch (mxAuto) und stellt bei Freelance-Kosten einen dritten Piloten ein.
+ Meldungen (z. B. Ausfälle) laufen auf ihre Voreinstellung: eigener Ersatzjet bzw. Subcharter.
  Zielwerte stehen in CLAUDE.md unter „Balance“.
 */
 const puppeteer = require('puppeteer-core');
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1] : d; };
-const MONTHS = +arg('monate', 4), URL = arg('url', 'http://localhost:8765/index.html');
+const MONTHS = +arg('monate', 6), URL = arg('url', 'http://localhost:8765/index.html');
 const MODUS = arg('modus', 'realistisch'); // realistisch | spiel
 const STRATS = [[false, .94], [false, 1], [true, .94]];
 const W = ms => new Promise(r => setTimeout(r, ms));
@@ -47,9 +49,11 @@ const W = ms => new Promise(r => setTimeout(r, ms));
           for (const j of S.jets) { const pl = J.plan(j, r); if (pl.ok && pl.cost + pl.fix < r.mkt * agg * .97 && (!best || pl.cost < best[1].cost)) best = [j, pl]; }
           if (best) J.sendQuote(r, best[0], Math.round(r.mkt * agg / 50) * 50);
         }
+        // wie ein echter Spieler: fehlt Crew (Freelance im Vormonat), passenden Piloten vom Personalmarkt einstellen
+        if (h % 24 === 12 && J.ACT) { const last = S.pl[S.pl.length - 1]; for (const j of S.jets) { const P = S.crew.filter(c => c.jet === j.id && c.role !== 'fa').length; if (P < 3 && last && last.free > 8000) { const c = S.pool.find(c => c.role !== 'fa' && (c.tr.includes(j.f) || J.trKind(c, j.f) === 'diff')); if (c) { J.ACT.hire({ c: c.id }); const m = S.crew.find(x => x.id === c.id); if (m) { m.jet = j.id; if (!m.tr.includes(j.f)) m.tr.push(j.f); } } } } }
         for (const j of S.jets) { const L = j.legs; for (let i = 1; i < L.length; i++) { if (L[i].dep < L[i - 1].arr - 1e-6) overlap++; if (L[i].from !== L[i - 1].to) overlap++; } }
       }
-      const res = m => { let x = m.rev + (m.sale || 0); for (const k of ['fuel', 'maint', 'fees', 'crewx', 'hotel', 'train', 'hire', 'cat', 'extra', 'sub', 'storno', 'crew', 'free', 'ovh', 'hangar', 'ins', 'hub', 'lease', 'int', 'dep']) x -= m[k] || 0; return x; };
+      const res = m => J.result(m);
       const rows = S.pl.map(m => ({ m: m.m, res: Math.round(res(m) / 1000), bh: Math.round(m.bh), won: m.won || 0 }));
       return { overlap, rows, avg: Math.round(rows.reduce((a, x) => a + x.res, 0) / Math.max(1, rows.length)), rivals: S.rivals.map(r => r.id + ':' + r.fleet.length) };
     }, two, agg, MONTHS);
