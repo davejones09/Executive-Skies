@@ -332,7 +332,7 @@ Die neueste Version steht am Ende. Jede Version baut auf der vorherigen auf; Spi
 - „Neues Spiel“ in den Einstellungen speichert den laufenden Stand und führt zur Spielstand-Übersicht.
 - Import lädt in den aktuellen Speicherplatz.
 
-## v0.19 · App-Icon, Absagen und Crew-Entwicklung · aktuell
+## v0.19 · App-Icon, Absagen und Crew-Entwicklung
 
 *Anfragen lassen sich ablehnen oder vermitteln, der Ruf bewegt sich wöchentlich und Crews werden mit der Zeit besser.*
 
@@ -349,9 +349,26 @@ Die neueste Version steht am Ende. Jede Version baut auf der vorherigen auf; Spi
 
 - Der Ruf bewegt sich wöchentlich statt nur zum Monatsende: Der Pünktlichkeitsvergleich mit der Konkurrenz läuft jede Woche in kleineren Schritten. In der Kundenliste zeigt ein Pfeil die Veränderung der laufenden (oder letzten) Woche.
 
+## v0.20 · Personalmarkt und Balance · aktuell
+
+*Der Personalmarkt lebt täglich, und Ausfälle reißen keine riesigen Löcher mehr in die Kasse.*
+
+**NEU**
+
+- Personalmarkt täglich: Jeden Tag kommen 0–2 neue Bewerber dazu (bis zu 8 gleichzeitig). Jeder bleibt bis zu 7 Tage.
+- Ab dem 3. Tag können Bewerber bei der Konkurrenz unterschreiben, gute Leute häufiger. Bei jedem Bewerber steht, wie lange er schon sucht, ab Tag 2 mit „hat weitere Angebote“.
+- Emil und Julia tauchen seltener pro Tag auf (im Monat etwa gleich oft), sind nur 3–4 Tage verfügbar und schnell weg.
+
+**VERBESSERT**
+
+- Ausfälle (AOG) etwas seltener (0,6 % statt 1,1 % je Umlauf) und günstiger repariert. Subcharter kostet 105–125 % vom Marktwert statt 110–135 %.
+- Laufende Wartungsreserve pro Flugstunde etwa 15 % günstiger.
+- Bei einem Ausfall ohne Ersatzjet ist jetzt Subcharter voreingestellt statt Storno. Wer die Meldung verpasst, verliert nicht mehr gleich 15 Ruf und 25 % Entschädigung.
+- Spielmodus leicht zurückgenommen (Fixkosten −30 %, Anfragen +20 %), damit er etwa doppelt so viel abwirft wie „Realistisch“.
+- Test-Simulation spielt wie ein echter Spieler (Checks automatisch, dritter Pilot bei Freelance-Kosten) über 6 Monate. Ergebnis: Realistisch rund 30–55k im Monat, Spiel rund 60–130k.
+
 ## Als Nächstes geplant
 
-- v0.19: Balance-Durchgang mit realistischerem Test-Bot, für beide Spielmodi.
 - Spezialflughäfen (z. B. Courchevel, London City, Lugano) mit besonders geschulten Piloten und höheren Preisen.
 - Kabine aufwerten (WLAN, Sitze, Bett) gegen Standzeit, für bessere Preise und Ruf bei VIPs.
 - Jahresabschluss mit Steuern, Bilanz, Branchen-Ranking und Meilensteinen.
