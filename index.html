@@ -508,7 +508,7 @@ function genReq(early,ov){
 }
 
 /* ================= WETTBEWERB & KUNDEN ================= */
-const VERSION='0.22',FREE_DAY=1400;
+const VERSION='0.22.1',FREE_DAY=1400;
 const overhead=()=>(10000+4500*S.jets.length+2500*(S.crew||[]).length)*gm('fix');
 const RIVALS=[
   {id:'alp',name:'Alpenglanz Aviation',base:'LSZH',price:1.05,qual:78,punct:.95,cls:[2,3,4],start:['praetor-500','challenger-350','falcon-2000'],txt:'Premium, teuer, sehr pünktlich'},
@@ -1441,11 +1441,15 @@ function chart(){const s=$('#cs');if(!s)return;const f=$('#cf'),tip=$('#ct');
     s.onmousemove=e=>{const r=s.getBoundingClientRect(),x=e.clientX-r.left;let b=h[0];for(const p of h)if(Math.abs(X(p[0])-x)<Math.abs(X(b[0])-x))b=p;const cx=$('#cx'),cd=$('#cd');cx.setAttribute('x1',X(b[0]));cx.setAttribute('x2',X(b[0]));cx.style.display='';cd.setAttribute('cx',X(b[0]));cd.setAttribute('cy',Y(b[1]));cd.style.display='';tip.style.display='block';tip.textContent=fD(b[0])+': '+eur(b[1]);tip.style.left=Math.min(X(b[0])+10,W-150)+'px';tip.style.top='6px'};
     s.onmouseleave=()=>{tip.style.display='none';const cx=$('#cx');if(cx)cx.style.display='none';const cd=$('#cd');if(cd)cd.style.display='none'}};
   drawC();if(chartRO)chartRO.disconnect();chartRO=new ResizeObserver(drawC);chartRO.observe(f)}
-let chartRO=null,lastFull=0,ptr=false,dirty=false,mapKey='';
-document.addEventListener('pointerdown',()=>{ptr=true});document.addEventListener('pointerup',()=>setTimeout(()=>{ptr=false},80));
+let chartRO=null,lastFull=0,ptr=false,ptrT=0,dirty=false,mapKey='';
+// Berührung sperrt das Neuzeichnen kurz. iOS meldet beim Scrollen oft nur „pointercancel“/„touchcancel“, deshalb alle Enden abfangen und nach 2 s sicher freigeben.
+const ptrOff=()=>setTimeout(()=>{ptr=false},80);
+document.addEventListener('pointerdown',()=>{ptr=true;ptrT=performance.now()});['pointerup','pointercancel','touchend','touchcancel','dragend'].forEach(ev=>document.addEventListener(ev,ptrOff,{passive:true}));
+// Auswahllisten nach der Wahl freigeben (iOS behält sonst den Fokus und die Anzeige pausiert)
+document.addEventListener('change',e=>{if(e.target&&e.target.tagName==='SELECT')setTimeout(()=>e.target.blur(),50)});
 function draw(force){if(!S)return;top();const now=performance.now();
-  if(!force){if(ptr||ui.drag||now-lastFull<900)return;const ae=document.activeElement;if(ae&&$('#main').contains(ae)&&/SELECT|INPUT|TEXTAREA/.test(ae.tagName))return;
-    const live=ui.tab==='dash'||ui.tab==='fleet'||ui.tab==='dispo';if(!live&&!(dirty&&ui.tab==='fin'))return;if(ui.tab==='dispo'&&!dirty&&now-lastFull<2500)return}
+  if(!force){if(ptr&&now-ptrT>2000)ptr=false;if(ptr||ui.drag||now-lastFull<900)return;const ae=document.activeElement;if(ae&&$('#main').contains(ae)&&/SELECT|INPUT|TEXTAREA/.test(ae.tagName))return;
+    const live=ui.tab==='dash'||ui.tab==='fleet'||ui.tab==='dispo';if(!live&&!dirty&&now-lastFull<4000)return;if(ui.tab==='dispo'&&!dirty&&now-lastFull<2500)return}
   dirty=false;lastFull=now;navDraw();const m=$('#main');
   const mk=ui.view+'|'+S.hubs.join()+'|'+activeEvents(S.t).map(e=>e[0]).join()+'|'+!!MAP;
   if(ui.tab==='dash'&&$('#mapRoot')&&mk===mapKey){const lg=$('.log'),st=lg?lg.scrollTop:0;$('#dashBody').innerHTML=dashBody();const l2=$('.log');if(l2)l2.scrollTop=st;$('#mapInfo').innerHTML=infoHTML();mapJets();return}
@@ -1557,7 +1561,7 @@ document.addEventListener('drop',e=>{const r=e.target.closest&&e.target.closest(
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal'&&!(S&&S.over))closeModal()});
 let last=performance.now(),mt=0;
 setInterval(()=>{const now=performance.now(),dt=Math.min(.5,(now-last)/1000);last=now;if(!S||S.over)return;if(spd){advance(Math.min(3,dt*RATE[spd]));draw(0)}
-  if(ui.tab==='dash'&&now-mt>250&&!ptr){mt=now;mapJets()}},100);
+  if(ui.tab==='dash'&&now-mt>250&&(!ptr||now-ptrT>2000)){mt=now;mapJets()}if(!spd&&now-lastFull>4000)draw(0)},100);
 window.claude?.hot?.snapshot?.(()=>S);
 let rsz=0;addEventListener('resize',()=>{clearTimeout(rsz);rsz=setTimeout(()=>{mapKey='';draw(1)},250)});
 fetch('map.json').then(r=>r.json()).then(m=>{MAP=m;if(S&&ui.tab==='dash')draw(1)}).catch(()=>{});
