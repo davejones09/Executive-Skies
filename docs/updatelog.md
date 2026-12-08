@@ -349,7 +349,7 @@ Die neueste Version steht am Ende. Jede Version baut auf der vorherigen auf; Spi
 
 - Der Ruf bewegt sich wöchentlich statt nur zum Monatsende: Der Pünktlichkeitsvergleich mit der Konkurrenz läuft jede Woche in kleineren Schritten. In der Kundenliste zeigt ein Pfeil die Veränderung der laufenden (oder letzten) Woche.
 
-## v0.20 · Personalmarkt und Balance · aktuell
+## v0.20 · Personalmarkt und Balance
 
 *Der Personalmarkt lebt täglich, und Ausfälle reißen keine riesigen Löcher mehr in die Kasse.*
 
@@ -366,6 +366,26 @@ Die neueste Version steht am Ende. Jede Version baut auf der vorherigen auf; Spi
 - Bei einem Ausfall ohne Ersatzjet ist jetzt Subcharter voreingestellt statt Storno. Wer die Meldung verpasst, verliert nicht mehr gleich 15 Ruf und 25 % Entschädigung.
 - Spielmodus leicht zurückgenommen (Fixkosten −30 %, Anfragen +20 %), damit er etwa doppelt so viel abwirft wie „Realistisch“.
 - Test-Simulation spielt wie ein echter Spieler (Checks automatisch, dritter Pilot bei Freelance-Kosten) über 6 Monate. Ergebnis: Realistisch rund 30–55k im Monat, Spiel rund 60–130k.
+
+## v0.21 · Nachfrage nach Jetklasse, Dispo-Hinweis und Karte · aktuell
+
+*Große Jets bekommen endlich passende Kunden, und die Dispo zeigt, welcher Jet am besten passt.*
+
+**NEU**
+
+- Wunschklasse: Kunden wünschen sich eine Jetklasse nach Typ und Strecke (Firmen und VIPs eher größer, lange Strecken mehr Kabine). Der Marktpreis richtet sich nach der Wunschklasse, die Dispo zeigt „Wunsch …“.
+- Die Flotte zieht Kunden an: Ein Teil der Anfragen richtet sich nach den Klassen deiner eigenen Jets. Mit einer Legacy kommen also mehr Large-Anfragen.
+- Neue Stammkunden je Klasse: Nach 5, 20 und 45 pünktlichen Flügen mit Midsize-Jets oder größer meldet sich ein neuer Stammkunde, der genau diese Klasse will.
+- Kleinere Jets dürfen weiter anbieten, wenn Sitze und Reichweite reichen. Der Kunde zahlt dann nur den Preis ihrer Klasse und nimmt lieber einen passenden Jet. Firmen und VIPs zahlen für einen größeren Jet etwas mehr.
+- Dispo: Beim Auswählen einer Anfrage wird die Kennung des besten Jets grün (passende Klasse, beste Marge), Jets, die nicht können, werden grau. Darunter steht der Grund, z. B. „kleiner als gewünscht, nur Light-Preis“ oder „Leerflug 900 km“.
+- Jetmarkt: Bei jedem Gebrauchtjet steht, wie viele Anfragen es für seine Klasse ungefähr am Tag gibt.
+- Karte in der Übersicht: verschieben mit Maus oder Finger, zoomen mit Mausrad, zwei Fingern oder den Knöpfen + und −. „Europa“ und „Welt“ setzen die Ansicht zurück.
+
+**VERBESSERT**
+
+- Der Kalkulator zeigt den Marktpreis für den gewählten Jet und erklärt, wenn er kleiner oder größer als gewünscht ist. Schnellangebote rechnen ebenfalls mit diesem Preis.
+- Konkurrenten bieten auch mit kleineren Jets, zum Preis ihrer Klasse. Absagegrund z. B. „… hatte die gewünschte Klasse“.
+- Test-Simulation: neuer Bot mit Startjet plus gebrauchter Legacy 650.
 
 ## Als Nächstes geplant
 

@@ -68,6 +68,9 @@ Alles steckt in `index.html` (CSS + ein `<script>`-Block). Die Abschnitte im Scr
 - **Ruf wöchentlich:** `weekTick` (aus `dayTick`, alle 7 Tage): Pünktlichkeitsvergleich ±0,75/0,25, Tendenz `C.wd` (laufend) / `C.wdl` (letzte Woche), `trendTag`. `custMonth` rechnet nur noch `S.rep`.
 - **Crew-Entwicklung:** `crewXP` (aus `crewMonth`), `XPN(sk)`=250+50×Sterne, Chance nach Zufriedenheit, Gehaltswunsch als Meldung `raise`. Upgrade `upg`/`canUpg` (FO, 3.000 h, 3 Sterne, `UPG_COST`), fertig in `crewTick` (`m.up`).
 - **Icon/PWA:** `img/icon/` (favicon-32, icon-180, 192, 512, 512-maskable), `manifest.webmanifest`.
+- **Nachfrage nach Klasse:** `r.c0` = kleinste passende Klasse (Sitze/Reichweite), `r.cls` = Wunschklasse (`wishCls`, Anteile `WCLS` je Kundentyp, lange Strecken +1; bis 40 % der Anfragen nach Klassen der eigenen Flotte; Stammkunden `C.pref`), `r.mkt` = Markt für die Wunschklasse. `mktFor(r,cls)`: kleiner = Preis dieser Klasse (`clsRatio`), größer = Aufpreis `UPG` (Firmen/VIP). `offerEff`/`budOk` normieren mit `clsRatio`, `offerParts` Malus −5 %×Gewicht je Klasse darunter. `plan` liefert `p.cls`, `p.mkt`. Neue Stammkunden je Klasse `clsWin` (5/20/45 pünktliche Flüge, ab Midsize). Nachfrage-Zähler `S.dem`/`demDay` (vorbelegt, täglich ×29/30).
+- **Dispo-Hinweis:** `jetScore`/`fitTxt`, Zeile `.br.fit` (grüne Kennung) bzw. `.br.nofit` (grau).
+- **Karte:** `vbase`/`vbox`, Ausschnitt `ui.mv`, `mvClamp`, `mvApply` (viewBox direkt, nach 220 ms neu zeichnen), `mvZoom`; Mausrad, Ziehen, Pinch über Pointer-Events am Dokument, Knöpfe `mz`, `view` setzt zurück.
 - **Spielstand-Kompatibilität:** Bei Strukturänderungen `S.v` erhöhen und `migrate()` erweitern. Alte Spielstände müssen ladbar bleiben.
 
 ### Balance (Stand v0.20)
@@ -76,7 +79,7 @@ Alles steckt in `index.html` (CSS + ein `<script>`-Block). Die Abschnitte im Scr
 - Betriebsgemeinkosten: 10.000 € + 4.500 €/Jet + 2.500 €/Pilot im Monat. Crew-Übernachtung: 190 € × Crewgröße × Gebührenfaktor pro Nacht.
 - Allgemeine Anfragen pro Tag: `7 + 3,5×Hubs + 1,6×Jets` (max. 55), 18 % Lückenfüller, dazu rund 2,5 Stammkunden-Anfragen am Tag.
 - Ausfälle: 0,6 % je Umlauf × `mxMult`, Reparatur 4–16k × (1+0,6×Klasse), Subcharter 105–125 % Markt, Standard bei AOG-Meldung: eigener Jet bzw. Subcharter. Wartungsreserve `s.mnt×0,55`.
-- Ziel laut `tools/simulation.js`: Ein Bot, der knapp unter Marktpreis anbietet, verdient mit einem oder zwei Jets im Schnitt etwa 20.000–50.000 € im Monat, mit Ausreißern durch Ausfälle. Deutlich mehr heißt: zu leicht. Spielmodus: etwa das Doppelte. Stand v0.20: Realistisch ~30–55k, Spiel ~60–130k.
+- Ziel laut `tools/simulation.js`: Ein Bot, der knapp unter Marktpreis anbietet, verdient mit einem oder zwei Jets im Schnitt etwa 20.000–50.000 € im Monat, mit Ausreißern durch Ausfälle. Deutlich mehr heißt: zu leicht. Spielmodus: etwa das Doppelte. Stand v0.21: kleiner Jet Realistisch ~20–45k, Spiel ~50–90k; Startjet + Legacy 650 schwankt stark (−20k…+80k, großer Check und Subcharter).
 - Zeit: 1× = 1 Spielstunde in 15 s.
 
 ## Testen
