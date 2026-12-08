@@ -387,7 +387,7 @@ Die neueste Version steht am Ende. Jede Version baut auf der vorherigen auf; Spi
 - Konkurrenten bieten auch mit kleineren Jets, zum Preis ihrer Klasse. Absagegrund z. B. „… hatte die gewünschte Klasse“.
 - Test-Simulation: neuer Bot mit Startjet plus gebrauchter Legacy 650.
 
-## v0.22 · Kabinen-Konfigurator und Datenblatt · aktuell
+## v0.22 · Kabinen-Konfigurator und Datenblatt
 
 *Jede Kabine lässt sich umbauen: Gruppenjet mit vielen Sitzen oder VIP-Jet mit Schlafkabine.*
 
@@ -406,6 +406,16 @@ Die neueste Version steht am Ende. Jede Version baut auf der vorherigen auf; Spi
 - Gebrauchtjets haben zufällige Kabinen (dicht bestuhlt bis luxuriös, frisch bis abgewohnt), die Karten zeigen Kabine und Komfort.
 - Die grüne Kennung in der Dispo berücksichtigt bei Firmen und VIPs auch die Kabine.
 - Stammkunden (Firmen, VIPs) geben bei sehr komfortabler Kabine zusätzlich Ruf.
+
+## v0.22.1 · iPhone-Fix · aktuell
+
+*Die Anzeige bleibt auf dem iPhone nicht mehr stehen.*
+
+**BEHOBEN**
+
+- Auf dem iPhone blieb die Anzeige nach dem Wischen oder Scrollen stehen, bis man den Tab oder die Geschwindigkeit wechselte. Abgebrochene Berührungen gelten jetzt als beendet, zur Sicherheit wird nach spätestens 2 Sekunden wieder gezeichnet.
+- Nach einer Auswahl in einer Liste pausiert die Anzeige nicht mehr.
+- Crew, Wartung, Kunden, Jetmarkt und die übrigen Reiter aktualisieren sich alle paar Sekunden selbst, auch bei pausiertem Spiel.
 
 ## Als Nächstes geplant
 
