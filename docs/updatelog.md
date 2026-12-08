@@ -367,7 +367,7 @@ Die neueste Version steht am Ende. Jede Version baut auf der vorherigen auf; Spi
 - Spielmodus leicht zurückgenommen (Fixkosten −30 %, Anfragen +20 %), damit er etwa doppelt so viel abwirft wie „Realistisch“.
 - Test-Simulation spielt wie ein echter Spieler (Checks automatisch, dritter Pilot bei Freelance-Kosten) über 6 Monate. Ergebnis: Realistisch rund 30–55k im Monat, Spiel rund 60–130k.
 
-## v0.21 · Nachfrage nach Jetklasse, Dispo-Hinweis und Karte · aktuell
+## v0.21 · Nachfrage nach Jetklasse, Dispo-Hinweis und Karte
 
 *Große Jets bekommen endlich passende Kunden, und die Dispo zeigt, welcher Jet am besten passt.*
 
@@ -386,6 +386,26 @@ Die neueste Version steht am Ende. Jede Version baut auf der vorherigen auf; Spi
 - Der Kalkulator zeigt den Marktpreis für den gewählten Jet und erklärt, wenn er kleiner oder größer als gewünscht ist. Schnellangebote rechnen ebenfalls mit diesem Preis.
 - Konkurrenten bieten auch mit kleineren Jets, zum Preis ihrer Klasse. Absagegrund z. B. „… hatte die gewünschte Klasse“.
 - Test-Simulation: neuer Bot mit Startjet plus gebrauchter Legacy 650.
+
+## v0.22 · Kabinen-Konfigurator und Datenblatt · aktuell
+
+*Jede Kabine lässt sich umbauen: Gruppenjet mit vielen Sitzen oder VIP-Jet mit Schlafkabine.*
+
+**NEU**
+
+- Kabinen-Konfigurator (Flotte → „Kabine“): Club-Vierer, Einzelsessel, Divan, Konferenzgruppe, Schlafkabine (ab Large), Waschraum mit Dusche (ab Ultra-Long-Range), dazu Interieur (Standard/Komfort/Premium), WLAN (Basis/Ka-Band) und Galley (Snack/Kalt/Warm). Mit Bildern und Kabinenplan von oben.
+- Komfortwert 0–100: Weniger Sitze und mehr Ausstattung machen die Kabine komfortabler. Firmen und VIPs zahlen dafür mehr und wählen dich eher, auf langen Strecken zählt das stärker, Bett zählt bei VIP-Langstrecken extra. Absagegrund z. B. „… hatte die bessere Kabine“.
+- Die Sitzzahl der Kabine bestimmt, wie viele Passagiere der Jet mitnehmen kann. Bett, Dusche und Warmküche machen ihn etwas schwerer.
+- Umbau in der Werft: Kosten und Standzeit (2–10 Tage) je nach Umfang, frühester Termin wird automatisch gesucht, im eigenen Wartungshangar 15 % günstiger. Im Umlaufplan als „Kabinenumbau“.
+- Interieur nutzt sich mit den Flugstunden ab und kann aufgefrischt werden. WLAN kostet monatlich (GuV-Zeile „Kabine“).
+- Kabinen-Standard pro Jettyp: Neue Jets dieses Typs werden so ausgeliefert.
+- Datenblatt im Gebrauchtmarkt: Kabine mit Plan und Zustand, Sitze, Reichweite, Komfort, Kosten pro Stunde, Fixkosten, Nachfrage der Klasse, ab wie vielen Blockstunden sich der Jet trägt, im Vergleich mit einem Jet deiner Flotte.
+
+**VERBESSERT**
+
+- Gebrauchtjets haben zufällige Kabinen (dicht bestuhlt bis luxuriös, frisch bis abgewohnt), die Karten zeigen Kabine und Komfort.
+- Die grüne Kennung in der Dispo berücksichtigt bei Firmen und VIPs auch die Kabine.
+- Stammkunden (Firmen, VIPs) geben bei sehr komfortabler Kabine zusätzlich Ruf.
 
 ## Als Nächstes geplant
 
