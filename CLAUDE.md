@@ -71,6 +71,7 @@ Alles steckt in `index.html` (CSS + ein `<script>`-Block). Die Abschnitte im Scr
 - **Nachfrage nach Klasse:** `r.c0` = kleinste passende Klasse (Sitze/Reichweite), `r.cls` = Wunschklasse (`wishCls`, Anteile `WCLS` je Kundentyp, lange Strecken +1; bis 40 % der Anfragen nach Klassen der eigenen Flotte; Stammkunden `C.pref`), `r.mkt` = Markt für die Wunschklasse. `mktFor(r,cls)`: kleiner = Preis dieser Klasse (`clsRatio`), größer = Aufpreis `UPG` (Firmen/VIP). `offerEff`/`budOk` normieren mit `clsRatio`, `offerParts` Malus −5 %×Gewicht je Klasse darunter. `plan` liefert `p.cls`, `p.mkt`. Neue Stammkunden je Klasse `clsWin` (5/20/45 pünktliche Flüge, ab Midsize). Nachfrage-Zähler `S.dem`/`demDay` (vorbelegt, täglich ×29/30).
 - **Dispo-Hinweis:** `jetScore`/`fitTxt`, Zeile `.br.fit` (grüne Kennung) bzw. `.br.nofit` (grau).
 - **Karte:** `vbase`/`vbox`, Ausschnitt `ui.mv`, `mvClamp`, `mvApply` (viewBox direkt, nach 220 ms neu zeichnen), `mvZoom`; Mausrad, Ziehen, Pinch über Pointer-Events am Dokument, Knöpfe `mz`, `view` setzt zurück.
+- **Kabine:** Abschnitt `KABINE`. `j.cab={m:{club,single,divan,conf,bed,shw},int,wifi,gal}`, `j.cw` Abnutzung (+1 je 30 Charterstunden). Module `CMODS` (Sitze `s`, Platz `u`, Kosten × `CK[Klasse]`, ab Klasse `min`, Bild), Ausstattung `CEQ`. Platz = `FX.pax`. `cabOf` (Standard `cabDef`), `cabSeats` (→ `spec().pax`), `cabWt` (→ Verbrauch), `cabCmf`/`jCmf` (Komfort), `cabCost`/`cabDays`, `cabMap` (SVG), `cabMonthly` (WLAN, GuV `cab`). Konfigurator `cfgOpen`/`cfgDraw` (Entwurf `ui.cf`), Aktionen `cab`, `cfm`, `cfe`, `cff`, `cfstd` (`S.cstd[f]` für Neujets in `deliver`), `cfgo` → `mxCheck(j,'k',…,{cab,cost,days,fresh})`, fertig in `mxDone`. Kunden: `offerParts` `P.cab` (Gewicht `CW`), `budOk` Aufpreis Firmen/VIP, Konkurrenz-Komfort in `rivalOffer`. Gebrauchtmarkt: `m.cab`, `m.cw`, Datenblatt `dataSheet`.
 - **Spielstand-Kompatibilität:** Bei Strukturänderungen `S.v` erhöhen und `migrate()` erweitern. Alte Spielstände müssen ladbar bleiben.
 
 ### Balance (Stand v0.20)
@@ -104,6 +105,7 @@ Bewährt hat sich ein Bot, der über mehrere Spielmonate Angebote abgibt. Dabei 
 - GPT liefert manchmal ein **aufgemaltes** Schachbrettmuster statt Transparenz. Dann lieber mit „plain pure white background“ neu erstellen lassen. Weißer Hintergrund lässt sich sauber entfernen.
 - Kabinen: `img/kabine-<klasse>.webp`, Szenen: `startscreen`, `hangar`, `fbo-lounge`, `ops-center`.
 - Alle 32 Jet-Familien haben ein Bild. Neue Familien: Bild nach `img/<familie>.webp` und in `IMGS` eintragen.
+- Kabinen-Module: `img/cab-club|divan|konferenz|bett|galley|dusche.webp` (1200 × 800).
 - Kabinen je Klasse über `CAB` (`very-light`, `light`, `midsize`, `super-midsize`, `large`, `ultra-long-range`, `vip-airliner`).
 
 ## Ton
@@ -115,7 +117,7 @@ Bewährt hat sich ein Bot, der über mehrere Spielmonate Angebote abgibt. Dabei 
 
 ## Fahrplan
 
-- **Ideen (von David gewünscht):** Spezialflughäfen (Courchevel, London City, Lugano, Samedan: nur mit geschulten Piloten/passenden Jets, höhere Preise), Kabine aufwerten (WLAN/Sitze/Bett, Standzeit in der Werft, besserer Preis und Ruf bei VIPs), Jahresabschluss (Steuern, Bilanz, Ranking „Bester Charterbetreiber“, Meilensteine).
+- **Ideen (von David gewünscht):** Spezialflughäfen (Courchevel, London City, Lugano, Samedan: nur mit geschulten Piloten/passenden Jets, höhere Preise), Jahresabschluss (Steuern, Bilanz, Ranking „Bester Charterbetreiber“, Meilensteine).
 - **Vielleicht später:** Treibstoff-Absicherung, Nachtflugverbote und Slots. **Vorerst nicht:** Jet Cards, Owner-Management.
 - **B2:** Disponent mit Regeln (Mindestmarge, max. Leerflug, Aufschlag, Ad-hoc, Stammkunden zuerst); Grundsatz aus Flaggschiff: Automatisierung nur mit angestelltem Personal, jede Effizienz-Regel hat auch einen Nachteil. Dazu Kundenbeschwerden, Konjunktur, Fachmagazin-Bewertungen.
 - **Später:** Offline-Fähigkeit (Service Worker), Code in `js/` und `css/` aufteilen.
